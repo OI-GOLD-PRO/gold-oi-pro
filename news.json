@@ -6,7 +6,7 @@
       "c": "USD",
       "i": "M",
       "title": "ISM Manufacturing PMI",
-      "forecast": "55.2",
+      "forecast": "55.0",
       "previous": "55.5"
     },
     {
@@ -14,7 +14,7 @@
       "c": "USD",
       "i": "M",
       "title": "JOLTS Job Openings",
-      "forecast": "7.49M",
+      "forecast": "7.44M",
       "previous": "7.52M"
     },
     {
@@ -38,7 +38,7 @@
       "c": "USD",
       "i": "H",
       "title": "Non-Farm Employment Change",
-      "forecast": "92K",
+      "forecast": "94K",
       "previous": "165K"
     },
     {
@@ -54,7 +54,7 @@
       "c": "USD",
       "i": "M",
       "title": "Prelim UoM Consumer Sentiment",
-      "forecast": "53.1",
+      "forecast": "53.4",
       "previous": "51.0"
     },
     {
@@ -66,7 +66,7 @@
       "previous": "4.3%"
     }
   ],
-  "checked_at": 1796049128,
+  "checked_at": 1796101115,
   "coverage": {
     "from": 1795928400,
     "to": 1796533200,

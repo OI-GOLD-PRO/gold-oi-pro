@@ -22,6 +22,7 @@
   const avg = a => a.reduce((x,y)=>x+y,0)/a.length;
   const fmt = x => Number.isFinite(x) ? x.toFixed(2) : '—';
   const green = '#20ca88', orange = '#ff7900';
+  const lineUp = '#00e5ff', lineDown = '#ff2d95'; // V4.9.170: สีเส้น Donchian Trend แยกจากแท่งเทียน (เขียว/แดง) ชัดเจน — ตารางยังใช้ green/orange เดิม
   const bounds = a => [Math.max(...a.map(b=>b.high)), Math.min(...a.map(b=>b.low))];
   function calculate(bars) {
     let ema=bars[0].close, fast=ema, slow=ema, signal=0, atr=0, gain=0, loss=0, plus=0, minus=0, adx=0;
@@ -54,7 +55,7 @@
       if(next){
         const band=(b.high+b.low)/2-next*width;
         trail=next!==direction?band:next>0?Math.max(trail,band):Math.min(trail,band);
-        points.push({time:b.time,value:trail,color:next>0?green:orange});
+        points.push({time:b.time,value:trail,color:next>0?lineUp:lineDown});
       }
       direction=next;
       if(i!==bars.length-1) continue;

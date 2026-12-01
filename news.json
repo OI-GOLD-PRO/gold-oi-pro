@@ -7,7 +7,9 @@
       "i": "M",
       "title": "ISM Manufacturing PMI",
       "forecast": "55.0",
-      "previous": "55.5"
+      "previous": "55.5",
+      "actual": "55.4",
+      "better": true
     },
     {
       "date": "2026-12-01T10:00:00-05:00",
@@ -15,7 +17,9 @@
       "i": "M",
       "title": "JOLTS Job Openings",
       "forecast": "7.44M",
-      "previous": "7.52M"
+      "previous": "7.52M",
+      "actual": "7.74M",
+      "better": true
     },
     {
       "date": "2026-12-03T10:00:00-05:00",
@@ -38,7 +42,7 @@
       "c": "USD",
       "i": "H",
       "title": "Non-Farm Employment Change",
-      "forecast": "94K",
+      "forecast": "92K",
       "previous": "165K"
     },
     {
@@ -66,7 +70,7 @@
       "previous": "4.3%"
     }
   ],
-  "checked_at": 1796101115,
+  "checked_at": 1796168408,
   "coverage": {
     "from": 1795928400,
     "to": 1796533200,

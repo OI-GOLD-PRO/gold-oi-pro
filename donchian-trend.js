@@ -22,7 +22,7 @@
   const avg = a => a.reduce((x,y)=>x+y,0)/a.length;
   const fmt = x => Number.isFinite(x) ? x.toFixed(2) : '—';
   const green = '#20ca88', orange = '#ff7900';
-  const lineUp = '#39ff14', lineDown = '#ff2d95'; // V4.9.171: เส้นขึ้น = เขียวสะท้อนแสงสด · เส้นลง = ชมพู — ตารางยังใช้ green/orange เดิม
+  const lineUp = '#1e90ff', lineDown = '#ff2d95'; // V4.9.172: เส้นขึ้น = น้ำเงินสด · เส้นลง = ชมพู — ตารางยังใช้ green/orange เดิม
   const bounds = a => [Math.max(...a.map(b=>b.high)), Math.min(...a.map(b=>b.low))];
   function calculate(bars) {
     let ema=bars[0].close, fast=ema, slow=ema, signal=0, atr=0, gain=0, loss=0, plus=0, minus=0, adx=0;

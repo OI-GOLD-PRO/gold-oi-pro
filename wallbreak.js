@@ -8,7 +8,7 @@
   if (!O || !O.hooks || !(O.sym === 'gold' || O.sym === 'gcy')) return;
   const $ = id => document.getElementById(id);
   const KEY = 'oi_wbreak' + (O.psfx || '');
-  const cfg = { on: true, buf: 2, half: 1.5, tpR: 2, spread: 0.5 };
+  const cfg = { on: true, show: true, buf: 2, half: 1.5, tpR: 2, spread: 0.5 }; // v0.2: on = เก็บสถิติ · show = แสดงเส้นบนกราฟ (ปิดได้โดยยังเก็บสถิติ)
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
   const THAI = 7 * 3600, RANGE = 60, HIST_DAYS = 10;
@@ -152,8 +152,9 @@
   // ---------- เมนู ƒx ----------
   function section() {
     const d = document.createElement('div'); d.id = 'wbBox'; d.className = 'gsbox';
-    d.innerHTML = `<div class="row"><button class="gsb${isOn() ? ' on' : ''}" data-wb="on"><i style="background:#ff9d5c"></i>🧱 OI Wall Break v0.1</button><span class="gsinfo">${isOn() ? '' : 'ทะลุกำแพง OI → เข้าตามทิศ'}</span></div>` +
-      (isOn() ? `<div class="row ps"><span class="gsinfo" style="display:block;line-height:1.55;white-space:normal">${stats()}</span></div><div class="row ps"><button class="gsb" data-wb="reload">↻ โหลดใหม่</button></div>` : '');
+    const show = cfg.show !== false;
+    d.innerHTML = `<div class="row"><button class="gsb${show ? ' on' : ''}" data-wb="show"><i style="background:#ff9d5c"></i>🧱 OI Wall Break v0.2</button><span class="gsinfo">${show ? '' : 'ปิดแสดงบนกราฟ · ยังเก็บสถิติ'}</span></div>` +
+      (isOn() ? `<div class="row ps"><span class="gsinfo" style="display:block;line-height:1.55;white-space:normal">${stats()}</span></div><div class="row ps"><button class="gsb" data-wb="reload">↻ โหลดใหม่</button><button class="gsb on" data-wb="rec">⏺ บันทึกอยู่</button></div>` : `<div class="row ps"><button class="gsb" data-wb="rec">⏺ เริ่มบันทึก</button></div>`);
     return d;
   }
   function mount() { const m = $('indMenu'); if (!m || m.hidden || $('wbBox')) return; const anchor = $('sfBox') || m.querySelector('.t'); anchor ? anchor.after(section()) : m.prepend(section()); }
@@ -162,7 +163,10 @@
     new MutationObserver(() => mount()).observe(menu, { childList: true });
     menu.addEventListener('click', e => {
       const a = e.target.closest('[data-wb]'); if (!a) return;
-      if (a.dataset.wb === 'on') cfg.on = !isOn(); else if (a.dataset.wb === 'reload') { histAt = 0; } else return;
+      if (a.dataset.wb === 'show') cfg.show = cfg.show === false; // สลับการแสดงบนกราฟ (สถิติเดินต่อ)
+      else if (a.dataset.wb === 'rec') cfg.on = !isOn();          // สลับการเก็บสถิติจริง
+      else if (a.dataset.wb === 'reload') { histAt = 0; }
+      else return;
       save(); O.markDirty(); const b = $('wbBox'); if (b) b.remove(); mount(); run(true);
     });
   }
@@ -170,7 +174,7 @@
 
   // ---------- วาดบนกราฟ ----------
   O.hooks.push((ctx, w, h) => {
-    if (!isOn()) return;
+    if (!isOn() || cfg.show === false) return; // ปิดแสดงได้โดยยังเก็บสถิติต่อ
     const ts = O.chart.timeScale(), sr = O.series, plotW = ts.width();
     const Y = p => sr.priceToCoordinate(p);
     const mono = getComputedStyle(document.documentElement).getPropertyValue('--mono') || 'monospace';

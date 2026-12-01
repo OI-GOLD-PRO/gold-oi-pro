@@ -44,7 +44,7 @@
   if (!O?.hooks || !O.fetchTF) return;
   const $ = id => document.getElementById(id);
   const key = 'oi_tpo' + (O.psfx || '');
-  const cfg = { enabled: true, block: 30, row: 1, area: 70, days: 3 };
+  const cfg = { enabled: true, block: 30, row: 1, area: 70, days: 3, poc: true, va: true }; // poc/va = ติ๊กเส้น POC / เส้น Value Area ออกจากกราฟได้แยก
   const limits = { row: [0.1, 100], area: [1, 100], days: [1, 5] };
   function valid(name, value) {
     if (name === 'block') return [15, 30, 60].includes(value);
@@ -132,7 +132,7 @@
         ['TPO POC', (p.poc + 0.5) * cfg.row, '#f2bc50'],
         ['VAH', (p.high + 1) * cfg.row, '#72d9db'],
         ['VAL', p.low * cfg.row, '#72d9db']
-      ]) {
+      ].filter(([name]) => (name === 'TPO POC' ? cfg.poc !== false : cfg.va !== false))) {
         const y = yAt(price);
         if (!Number.isFinite(y) || y < 0 || y > height) continue;
         ctx.strokeStyle = color; ctx.lineWidth = 1;
@@ -159,7 +159,7 @@
         <label>ระดับราคา ($)<input type="number" min="0.1" max="100" step="any" value="${cfg.row}" data-tpo="row"></label>
         <label>Value Area (%)<input type="number" min="1" max="100" value="${cfg.area}" data-tpo="area"></label>
         <label>วันเทรดย้อนหลัง<input type="number" min="1" max="5" value="${cfg.days}" data-tpo="days"></label>
-      </div><span class="gsinfo">เริ่มวัน 05:00 น. เวลาไทย · ใช้บนกราฟระหว่างวัน</span><span class="gsinfo" id="tpoStatus" role="status"></span>`;
+      </div><div class="row ps"><button type="button" class="gsb${cfg.poc !== false ? ' on' : ''}" data-tpo-line="poc">เส้น POC</button><button type="button" class="gsb${cfg.va !== false ? ' on' : ''}" data-tpo-line="va">เส้น VAH/VAL</button></div><span class="gsinfo">เริ่มวัน 05:00 น. เวลาไทย · ใช้บนกราฟระหว่างวัน</span><span class="gsinfo" id="tpoStatus" role="status"></span>`;
     const anchor = menu.querySelector('.t');
     if (anchor) anchor.after(section);
     else menu.prepend(section);
@@ -179,6 +179,10 @@
       save(); O.markDirty();
       if (cfg.enabled) void refresh();
       else showStatus('');
+    });
+    menu.addEventListener('click', event => {
+      const line = event.target.closest('[data-tpo-line]');
+      if (line) { const k = line.dataset.tpoLine; cfg[k] = cfg[k] === false; save(); O.markDirty(); const b = $('tpoBox'); if (b) b.remove(); mount(); return; }
     });
     menu.addEventListener('change', event => {
       const input = event.target.closest('[data-tpo]');

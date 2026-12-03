@@ -27,7 +27,9 @@
       "i": "M",
       "title": "ISM Services PMI",
       "forecast": "54.6",
-      "previous": "54.5"
+      "previous": "54.5",
+      "actual": "55.8",
+      "better": true
     },
     {
       "date": "2026-12-04T08:30:00-05:00",
@@ -70,7 +72,7 @@
       "previous": "4.3%"
     }
   ],
-  "checked_at": 1796236235,
+  "checked_at": 1796327685,
   "coverage": {
     "from": 1795928400,
     "to": 1796533200,

@@ -37,7 +37,9 @@
       "i": "H",
       "title": "Average Hourly Earnings m/m",
       "forecast": "0.3%",
-      "previous": "0.4%"
+      "previous": "0.4%",
+      "actual": "0.2%",
+      "better": false
     },
     {
       "date": "2026-12-04T08:30:00-05:00",
@@ -45,7 +47,9 @@
       "i": "H",
       "title": "Non-Farm Employment Change",
       "forecast": "92K",
-      "previous": "165K"
+      "previous": "165K",
+      "actual": "-6K",
+      "better": false
     },
     {
       "date": "2026-12-04T08:30:00-05:00",
@@ -53,7 +57,9 @@
       "i": "H",
       "title": "Unemployment Rate",
       "forecast": "4.1%",
-      "previous": "4.1%"
+      "previous": "4.1%",
+      "actual": "4.0%",
+      "better": true
     },
     {
       "date": "2026-12-04T10:00:00-05:00",
@@ -61,7 +67,9 @@
       "i": "M",
       "title": "Prelim UoM Consumer Sentiment",
       "forecast": "53.4",
-      "previous": "51.0"
+      "previous": "51.0",
+      "actual": "55.7",
+      "better": true
     },
     {
       "date": "2026-12-04T10:00:00-05:00",
@@ -69,10 +77,210 @@
       "i": "M",
       "title": "Prelim UoM Inflation Expectations",
       "forecast": "",
-      "previous": "4.3%"
+      "previous": "4.3%",
+      "actual": "3.5%",
+      "better": null
+    },
+    {
+      "date": "2026-12-08T13:15:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "ADP Employment Change 4-week average",
+      "forecast": "",
+      "previous": "21",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-08T13:30:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Nonfarm Productivity",
+      "forecast": "",
+      "previous": "3.6%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-08T13:30:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Unit Labor Costs",
+      "forecast": "",
+      "previous": "-0.7%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-09T15:00:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Existing Home Sales Change (MoM)",
+      "forecast": "",
+      "previous": "-5.5%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-09T19:00:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "Fed Interest Rate Decision",
+      "forecast": "4.25%",
+      "previous": "4%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-09T19:00:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "Fed Monetary Policy Statement",
+      "forecast": "",
+      "previous": "",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-09T19:00:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "FOMC Economic Projections",
+      "forecast": "",
+      "previous": "",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-09T19:00:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "Interest Rate Projections - 1st year",
+      "forecast": "",
+      "previous": "4.1%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-09T19:00:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "Interest Rate Projections - 2nd year",
+      "forecast": "",
+      "previous": "3.9%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-09T19:00:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "Interest Rate Projections - 3rd year",
+      "forecast": "",
+      "previous": "3.6%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-09T19:00:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "Interest Rate Projections - Current",
+      "forecast": "",
+      "previous": "4.1%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-09T19:00:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "Interest Rate Projections - Longer",
+      "forecast": "",
+      "previous": "3.2%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-09T19:30:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "FOMC Press Conference",
+      "forecast": "",
+      "previous": "",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-10T13:30:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "Consumer Price Index (MoM)",
+      "forecast": "0%",
+      "previous": "0.4%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-10T13:30:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "Consumer Price Index (YoY)",
+      "forecast": "3.7%",
+      "previous": "3.7%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-10T13:30:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "Consumer Price Index ex Food & Energy (MoM)",
+      "forecast": "0.2%",
+      "previous": "0.3%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-10T13:30:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "Consumer Price Index ex Food & Energy (YoY)",
+      "forecast": "2.9%",
+      "previous": "2.6%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-10T13:30:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Initial Jobless Claims",
+      "forecast": "189",
+      "previous": "181",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-10T19:00:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Monthly Budget Statement",
+      "forecast": "",
+      "previous": "-404.1",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-11T14:40:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Fed's Goolsbee speech",
+      "forecast": "",
+      "previous": "",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-11T19:00:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Fed's Waller speech",
+      "forecast": "",
+      "previous": "",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-11T19:15:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Fed's Cook speech",
+      "forecast": "",
+      "previous": "",
+      "src": "fxstreet"
     }
   ],
-  "checked_at": 1796378756,
+  "checked_at": 1796410803,
   "coverage": {
     "from": 1795928400,
     "to": 1796533200,

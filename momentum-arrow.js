@@ -1,4 +1,4 @@
-// V4.9.178 — อินดี้ "Momentum Arrow (ลูกศรแรงเหวี่ยง)": วัดโมเมนตัมของแท่งที่ปิดแล้ว แล้วบอกทิศ/แรงเป็นลูกศร 5 สถานะ
+// V4.9.179 — อินดี้ "Momentum Arrow (ลูกศรแรงเหวี่ยง)": วัดโมเมนตัมของแท่งที่ปิดแล้ว แล้วบอกทิศ/แรงเป็นลูกศร 5 สถานะ
 //  - ค่าวัด = ความชัน linear regression ของราคาปิด 20 แท่งล่าสุด ÷ ATR(14) → หน่วย ATR/แท่ง
 //  - 5 สถานะ: ขึ้นแรง ↑ เขียว #20ca88 | เฉียงขึ้น ↗ เขียวเหลือง #8bc34a | ทรงตัว → เหลือง #f2d24b
 //              เฉียงลง ↘ ส้มอ่อน #ffb98a | ลงแรง ↓ แดง #ef5350
@@ -6,11 +6,18 @@
 //  - กันกะพริบ: สลับลูกศรเมื่อ bucket ใหม่ค้าง 2 แท่งปิดติดกันเท่านั้น
 //  - ข้อมูลไม่ครบ 21 แท่ง หรือ ATR หาค่าไม่ได้ = ไม่วาดลูกศร (ป้ายขึ้น —) · ราคานิ่ง (ATR = 0) = ทรงตัว ไม่ปล่อย NaN
 //  - ใช้แท่งของ TF ที่เปิดอยู่ · รีคำนวณเมื่อแท่งปิด/สลับ TF (สลับ TF = คำนวณใหม่ทั้งชุด debounce เริ่มนับใหม่)
+// V4.9.179: ลูกศรล้วน — ถอด marker ของ lightweight-charts ออกทั้งชุด (เดิมวาดวงกลมทึบ + ตัวอักษรลูกศรซ้อน)
+//  วาดอักษร ↑ ↗ → ↘ ↓ สีตามสถานะลงบน canvas overlay ตัวเดียวกับแถบ OI (O.hooks) ใต้แท่งปิดแต่ละแท่ง
+//  x = timeScale().timeToCoordinate(time) · y = series.priceToCoordinate(low) + 16px (ใต้ไส้ล่าง ไม่ทับกลางแท่ง)
+//  overlay ถูกวาดใหม่เองเมื่อเลื่อน/ซูม/ย่อขยาย (index.html เทียบ key ของ visible range + ขนาดกราฟ) และเมื่อ interval 1200ms สั่ง O.markDirty()
 // วาดอย่างเดียว — ไม่มีสัญญาณเข้า/ออก ไม่แจ้งเตือน
 (() => {
   'use strict';
   const root = typeof window === 'undefined' ? globalThis : window;
   const LEN = 20, ATRN = 14, CONFIRM = 2, LOOKBACK = 300;
+  // V4.9.179: ค่าคงที่ของการวาดลูกศร (อยู่ระดับโมดูล เพราะ drawArrows ถูกเรียกได้ตอน headless ด้วย)
+  const ARROW_FONT = 13, ARROW_DY = 16; // 13px อ่านบนมือถือได้ · ยื่นลง 16px จาก low ของแท่ง
+  const MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace';
 
   // ---------- สูตร (บริสุทธิ์ — เทส headless ผ่าน window.OI_momentumArrow) ----------
   const STATES = {
@@ -71,7 +78,8 @@
         if (b === candKey) cand++; else { candKey = b; cand = 1; }
         if (cand >= CONFIRM) { confirmed = b; cand = 0; candKey = null; }
       }
-      points.push({ time: B[i].time, close: closes[i], value: v, raw: b, state: confirmed });
+      // V4.9.179: เก็บ low ไว้ด้วย — ใช้เป็นพิกัด y ให้ลูกศรอยู่ใต้แท่งจริง (ไม่ลอยทับกลางแท่ง)
+      points.push({ time: B[i].time, close: closes[i], low: B[i].low, value: v, raw: b, state: confirmed });
     }
     if (!points.length) return empty;
     const last = points[points.length - 1];
@@ -80,7 +88,7 @@
 
   const api = {
     get cfg() { return cfg; },
-    compute, bucket, slopeAt, atrArray, refresh, paint, clear,
+    compute, bucket, slopeAt, atrArray, refresh, paint, clear, drawArrows,
     constants: { LEN, ATRN, CONFIRM, LOOKBACK }, STATES
   };
   root.OI_momentumArrow = api; // เทส headless ใช้ได้โดยไม่ต้องมีกราฟ
@@ -95,7 +103,8 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ on: cfg.on })); } catch (e) {} };
 
   // ---------- วาดบนกราฟ ----------
-  let series = null, badge = null;
+  // V4.9.179: ไม่มี marker แล้ว — ลูกศรล้วนบน canvas overlay (O.hooks ชั้นเดียวกับแถบ OI ใน index.html)
+  let series = null, badge = null, lastRes = null, hooked = false;
   function ensureSeries() {
     if (series) return series;
     if (!O.chart || !O.chart.addLineSeries) return null;
@@ -112,29 +121,74 @@
     (document.getElementById('wrap') || document.body).append(badge);
     return badge;
   }
+  // วาดลูกศร 1 ชุด — บริสุทธิ์พอให้เทส headless ตรวจได้ (coord = { x: time→x|null, y: price→y|null })
+  function drawArrows(c, w, plotH, pts, coord) {
+    if (!c || !coord || !pts || !pts.length || !(plotH > 0)) return 0;
+    let n = 0;
+    c.save();
+    c.beginPath(); c.rect(0, 0, w, plotH); c.clip();
+    c.font = '700 ' + ARROW_FONT + 'px ' + MONO;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const p of pts) {
+      const st = STATES[p.state] || STATES.flat;
+      const x = coord.x(p.time);
+      if (x === null || x === undefined) continue;   // แท่งอยู่นอกหน้าจอ → ข้าม
+      if (x < -20 || x > w + 20) continue;
+      const yb = coord.y(p.low);
+      if (yb === null || yb === undefined) continue;
+      const y = yb + ARROW_DY;
+      if (y < 8 || y > plotH - 4) continue;          // ลูกศรตกขอบล่างของ plot → ไม่วาด
+      c.fillStyle = st.color;
+      c.fillText(st.arrow, x, y);
+      n++;
+    }
+    c.restore();
+    return n;
+  }
+  // ชั้นวาดของเรา — index.html เรียกซ้ำทุกครั้งที่กราฟเลื่อน/ซูม/ย่อขยาย
+  function paintLayer(c, w, h) {
+    if (!cfg.on || !lastRes || !lastRes.ready || !series || !O.chart || typeof O.chart.timeScale !== 'function') return 0;
+    const ts = O.chart.timeScale();
+    const plotH = Math.max(0, h - (typeof ts.height === 'function' ? ts.height() : 0));
+    return drawArrows(c, w, plotH, lastRes.points.slice(-LOOKBACK),
+      { x: t => ts.timeToCoordinate(t), y: pr => series.priceToCoordinate(pr) });
+  }
+  function ensureHook() {
+    if (hooked) return true;
+    const hooks = O.hooks || O.bgHooks;
+    if (!hooks || typeof hooks.push !== 'function') return false;
+    hooks.push(paintLayer);
+    hooked = true;
+    return true;
+  }
+  function redraw() {
+    try {
+      if (typeof O.markDirty === 'function') O.markDirty();
+      else if (typeof root.OIHistoryZonesRedraw === 'function') root.OIHistoryZonesRedraw();
+    } catch (e) {}
+  }
   function clear() {
-    if (series) { try { series.setMarkers([]); series.setData([]); } catch (e) {} }
+    lastRes = null;
+    if (series) { try { series.setData([]); } catch (e) {} }
     if (badge) { badge.style.display = 'none'; badge.textContent = ''; }
+    redraw();
   }
   function paint(res) {
+    lastRes = res;
     const s = ensureSeries(), el = ensureBadge();
     if (!s || !el) return;
     if (!res.ready) {
-      if (series) { try { series.setMarkers([]); series.setData([]); } catch (e) {} }
+      try { s.setData([]); } catch (e) {}
       el.style.display = 'flex';
       el.textContent = '— ไม่มีข้อมูล (ต้องมีแท่งปิด 21 แท่ง)';
       el.style.color = '#8a93ad';
       el.style.font = '700 11px/1.2 var(--mono),monospace';
+      ensureHook(); redraw();
       return;
     }
     const pts = res.points.slice(-LOOKBACK);
-    try {
-      s.setData(pts.map(p => ({ time: p.time, value: p.close })));
-      s.setMarkers(pts.map(p => {
-        const st = STATES[p.state] || STATES.flat;
-        return { time: p.time, position: 'belowBar', color: st.color, shape: 'circle', size: 1, text: st.arrow };
-      }));
-    } catch (e) {}
+    // V4.9.179: เส้นโปร่งใสเหลือไว้เป็น anchor พิกัดราคาเท่านั้น (autoscale ปิด ไม่ดึงสเกลกราฟ) — ไม่มี marker
+    try { s.setData(pts.map(p => ({ time: p.time, value: p.close }))); } catch (e) {}
     const st = STATES[res.state] || STATES.flat;
     const sign = res.value >= 0 ? '+' : '';
     const arrow = document.createElement('span');
@@ -149,6 +203,7 @@
     el.style.display = 'flex';
     el.style.color = '';
     el.replaceChildren(arrow, name, val);
+    ensureHook(); redraw();
   }
 
   // ---------- รีเฟรช ----------

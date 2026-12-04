@@ -47,7 +47,8 @@
     if (n < 40) return [];
     const A = atrArr(B, 14);
     const sec = (B[1] && B[1].time > B[0].time) ? B[1].time - B[0].time : 900;
-    const minBars = Math.max(8, Math.min(400, Math.round(minH * 3600 / sec)));
+    // พื้นขั้นต่ำ 24 แท่ง — TF สูง (H1/H4/D1) 6 ชม. คิดเป็นไม่กี่แท่ง ถ้าไม่มีพื้นจะได้กรอบเล็กเต็มจอ
+    const minBars = Math.max(12, Math.min(400, Math.round(minH * 3600 / sec)));
     const cands = [];
     for (let a = 20; a < n - minBars; a++) {
       if (!(A[a] > 0)) continue;
@@ -167,7 +168,8 @@
       '<div class="row ps"><label>กรอบสูงไม่เกิน <input data-swk type="number" inputmode="decimal" min="1.2" max="6" step="0.1" value="' + kAtr + '" style="width:64px"> × ATR</label>' +
       '<label>ต่อเนื่อง <input data-swh type="number" inputmode="numeric" min="1" max="48" step="1" value="' + minH + '" style="width:64px"> ชม.</label></div>' +
       '<div class="gsinfo" id="swInfo">กรอบไซด์เวย์: ช่วงที่ราคาแกว่งในกรอบแคบต่อเนื่องกัน แล้วมีแรงแตะกรอบทั้งสองข้าง<br>'
-      + 'ค่าเริ่มต้น 2.2 × ATR(14) · 6 ชม. (ปรับสำหรับ M15) · วาดอย่างเดียว ไม่มีสัญญาณ ไม่แจ้งเตือน</div>';
+      + 'ค่าเริ่มต้น 2.2 × ATR(14) · 6 ชม. = 24 แท่งบน M15 · TF สูง (H1/H4/D1) ใช้พื้นขั้นต่ำ 12 แท่ง<br>'
+      + 'วาดอย่างเดียว ไม่มีสัญญาณ ไม่แจ้งเตือน</div>';
     const anchor = m.querySelector('.t');
     if (anchor) anchor.after(el); else m.appendChild(el);
     paintInfo();

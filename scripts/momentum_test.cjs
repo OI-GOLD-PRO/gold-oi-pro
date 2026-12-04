@@ -1,6 +1,7 @@
 // V4.9.179: ชุดทดสอบ Momentum Arrow (momentum-arrow.js) — node ล้วน ไม่ต้องมีเบราว์เซอร์
 // ตรวจ: bucket 5 สถานะ + ขอบ ±0.10/±0.25 · debounce 2 แท่งปิด · แท่งไม่ครบ 21 · ATR = 0 ไม่ปล่อย NaN
-// V4.9.179: เปลี่ยนจาก marker เป็น overlay canvas — assert ว่าวาดลูกศรครบ 5 สถานะถูกสี/ถูกตำแหน่ง และซอร์สไม่มี marker/วงกลม
+// V4.9.179: เปลี่ยนจาก marker เป็น overlay canvas
+// V4.9.180: โชว์บนกราฟเฉพาะลูกศรทรงตัว (flat → เหลือง #f2d24b) — up1/up2/down1/down2 ต้องไม่ถูกวาดบน overlay แต่ป้าย maBadge ยังบอกทุกสถานะ
 const fs = require('fs'), vm = require('vm'), assert = require('node:assert/strict');
 const code = fs.readFileSync(__dirname + '/../momentum-arrow.js', 'utf8');
 
@@ -211,8 +212,9 @@ function runtime(bars, opts = {}) {
   return { api: win.OI_momentumArrow, chart, menu, handlers, store, O, badge, draw, mkCtx };
 }
 
-// 11) V4.9.179: วาดลูกศรล้วนบน overlay canvas (ไม่มี marker/วงกลม) + ป้ายบอกค่า
-check('วาดลูกศรบน overlay canvas (ไม่ใช้ marker) + ป้ายสถานะ', () => {
+// 11) V4.9.180: overlay วาดเฉพาะสถานะทรงตัว (→ เหลือง) · สถานะอื่นไม่วาด แต่ป้ายยังบอกสถานะนั้น
+check('overlay วาดเฉพาะลูกศรทรงตัว (เหลือง) · สถานะอื่นบอกในป้ายเท่านั้น', () => {
+  // ขาลง (state = เฉียงลง): ห้ามมีลูกศรบนกราฟ แต่ป้ายยังบอก ↘ เฉียงลง
   const bars = mk(ramp(60, -0.0625)); // ไหลลง 0.0625 ÷ ATR 0.5 = −0.125 → เฉียงลง
   const g = runtime(bars);
   g.api.cfg.on = true;
@@ -222,26 +224,29 @@ check('วาดลูกศรบน overlay canvas (ไม่ใช้ marker)
   assert.equal(g.O.hooks.length, 1, 'ลงทะเบียนชั้นวาด overlay 1 ชั้น');
   assert.ok(g.chart.data.length > 0 && g.chart.data.length <= g.api.constants.LOOKBACK, 'anchor มีข้อมูลราคาจริง');
   assert(g.chart.data.every(d => Number.isFinite(d.value) && d.value > 0));
-  const calls = g.draw();
-  assert.ok(calls.length > 0 && calls.length <= g.api.constants.LOOKBACK, 'มีลูกศรวาดจริง');
-  assert(calls.every(c => c.t === '↘' && c.c === '#ffb98a'), 'ทุกแท่งเป็น ↘ สีส้มอ่อน');
-  assert(calls.every(c => Number.isFinite(c.x) && Number.isFinite(c.y)));
-  const lastBar = bars.at(-2); // แท่งปิดล่าสุด (ไม่ใช่แท่งที่กำลังก่อตัว)
-  const lastCall = calls.at(-1);
-  assert.equal(lastCall.x, 20 + (bars.length - 2) * 8, 'x = timeToCoordinate(time) ของแท่งปิดล่าสุด');
-  assert.equal(lastCall.y, (500 - (lastBar.low - 100) * 10) + 16, 'y = priceToCoordinate(low) + 16px (ใต้แท่ง)');
-
+  assert.equal(g.draw().length, 0, 'state = down1 → ต้องไม่วาดลูกศรบนกราฟ');
   const b = g.badge();
   assert.equal(b.style.display, 'flex');
   assert.equal(b.children[0].textContent, '↘');
   assert.equal(b.children[1].textContent, 'เฉียงลง');
   assert.equal(b.children[2].textContent, '-0.125 ATR/แท่ง');
-  // สลับ TF (ชุดแท่งใหม่) → คำนวณใหม่ทั้งชุด debounce เริ่มนับใหม่
-  const down = mk(ramp(60, -0.125));
-  g.O.tf = '1h'; g.O.displayedTF = '1h'; g.O.chartBars = () => down; g.O.rawBars = down.map(x => [x.time, x.open, x.high, x.low, x.close, 0]);
+
+  // สลับ TF → ชุดแท่งทรงตัว: ต้องวาดลูกศร → สีเหลือง ตำแหน่งใต้ไส้ล่าง
+  const flatBars = mk(Array(60).fill(100));
+  g.O.tf = '1h'; g.O.displayedTF = '1h'; g.O.chartBars = () => flatBars; g.O.rawBars = flatBars.map(x => [x.time, x.open, x.high, x.low, x.close, 0]);
   g.api.refresh();
-  assert(g.draw().every(c => c.t === '↓' && c.c === '#ef5350'), 'สลับ TF ต้องคำนวณใหม่ทั้งชุด');
-  assert.equal(g.badge().children[1].textContent, 'ลงแรง');
+  const calls = g.draw();
+  assert.ok(calls.length > 0 && calls.length <= g.api.constants.LOOKBACK, 'ทรงตัวต้องมีลูกศรวาดจริง');
+  assert(calls.every(c => c.t === '→' && c.c === '#f2d24b'), 'ทุกแท่งเป็น → สีเหลือง #f2d24b');
+  assert(calls.every(c => Number.isFinite(c.x) && Number.isFinite(c.y)));
+  const lastBar = flatBars.at(-2); // แท่งปิดล่าสุด (ไม่ใช่แท่งที่กำลังก่อตัว)
+  const lastCall = calls.at(-1);
+  assert.equal(lastCall.x, 20 + (flatBars.length - 2) * 8, 'x = timeToCoordinate(time) ของแท่งปิดล่าสุด');
+  assert.equal(lastCall.y, (500 - (lastBar.low - 100) * 10) + 16, 'y = priceToCoordinate(low) + 16px (ใต้แท่ง)');
+  assert.equal(calls.length, flatBars.length - 1 - g.api.constants.LEN, 'วาดครบทุกแท่งที่คำนวณได้ (ทุกแท่งทรงตัว)');
+  assert.equal(g.badge().children[0].textContent, '→');
+  assert.equal(g.badge().children[1].textContent, 'ทรงตัว');
+  assert.equal(g.badge().children[2].textContent, '+0.000 ATR/แท่ง');
 });
 
 // 12) ข้อมูลยังไม่พอ → ไม่วาดลูกศร แสดง —
@@ -257,13 +262,13 @@ check('แท่งไม่ครบ 21 → ไม่วาด และขึ�
 // 13) ปิด/เปิดจากเมนูอินดี้เดิม + จำค่าต่อเครื่อง + เครื่องใหม่ปิดเป็นค่าเริ่ม
 check('เมนูอินดี้ + จำค่า + OI_NEWDEV', () => {
   const store = new Map();
-  const g = runtime(mk(ramp(40, 0.125)), { store });
+  const g = runtime(mk(Array(40).fill(100)), { store }); // ทรงตัว = กรณีที่มีลูกศรบนกราฟแล้ว
   assert.equal(g.api.cfg.on, false, 'เครื่องใหม่ (OI_NEWDEV) ต้องปิดเป็นค่าเริ่มต้น');
   assert(g.menu.box && String(g.menu.box.innerHTML).includes('Momentum Arrow'), 'ต้องมีแถวในเมนูอินดี้');
   g.handlers.click({ target: { closest: sel => sel === '[data-ma]' ? {} : null } }); // แตะ = เปิด
   assert.equal(g.api.cfg.on, true);
   assert.equal(JSON.parse(store.get('oi_momarrow_t')).on, true, 'จำค่าเปิดไว้ในเครื่อง');
-  assert.ok(g.draw().length > 0, 'เปิดแล้วต้องวาดลูกศร');
+  assert.ok(g.draw().length > 0, 'เปิดแล้วต้องวาดลูกศรทรงตัว');
   g.handlers.click({ target: { closest: sel => sel === '[data-ma]' ? {} : null } }); // แตะอีก = ปิด
   assert.equal(g.api.cfg.on, false);
   assert.equal(g.draw().length, 0, 'ปิดแล้วต้องล้างลูกศรบน overlay');
@@ -274,25 +279,21 @@ check('เมนูอินดี้ + จำค่า + OI_NEWDEV', () => {
   assert.equal(old.api.cfg.on, true, 'เครื่องเดิมที่เคยเปิดไว้ต้องจำค่าเปิด');
 });
 
-// 14) V4.9.179: overlay วาดครบ 5 สถานะ ถูกสี/ถูกตำแหน่ง + ข้ามแท่งที่พิกัดเป็น null/นอกจอ
-check('overlay วาดครบ 5 สถานะ ถูกสี/ถูกตำแหน่ง + ข้ามแท่งนอกจอ', () => {
+// 14) V4.9.180: overlay กรองเอาเฉพาะ state === 'flat' · สถานะอื่นไม่วาด · ข้ามแท่งที่พิกัดเป็น null/นอกจอ
+check('overlay กรองเฉพาะ flat — up1/up2/down1/down2 ไม่ถูกวาด + ข้ามแท่งนอกจอ', () => {
   const c = mkCtx();
   const pts = [
     { time: 1, low: 100, state: 'up2' }, { time: 2, low: 100, state: 'up1' },
     { time: 3, low: 100, state: 'flat' }, { time: 4, low: 100, state: 'down1' },
-    { time: 5, low: 100, state: 'down2' }, { time: 6, low: 100, state: 'up2' } // time 6 = นอกหน้าจอ
+    { time: 5, low: 100, state: 'down2' }, { time: 6, low: 100, state: 'up2' }, // time 6 = นอกหน้าจอ
+    { time: 7, low: 100, state: 'flat' }, { time: 8, low: 100, state: 'flat' }    // 7 = วาด · 8 = นอกจอ
   ];
-  const xmap = { 1: 10, 2: 20, 3: 30, 4: 40, 5: 50, 6: null };
+  const xmap = { 1: 10, 2: 20, 3: 30, 4: 40, 5: 50, 6: null, 7: 70, 8: 900 };
   const n = M.drawArrows(c, 400, 300, pts, { x: t => xmap[t], y: () => 100 });
-  assert.equal(n, 5, 'coordinate เป็น null = ข้าม');
-  assert.equal(c.calls.length, 5);
-  const exp = [['↑', '#20ca88'], ['↗', '#8bc34a'], ['→', '#f2d24b'], ['↘', '#ffb98a'], ['↓', '#ef5350']];
-  c.calls.forEach((call, i) => {
-    assert.equal(call.t, exp[i][0], 'ตัวอักษรสถานะที่ ' + i);
-    assert.equal(call.c, exp[i][1], 'สีสถานะที่ ' + i);
-    assert.equal(call.y, 116, 'y = low + 16px');
-    assert.equal(call.x, 10 + i * 10, 'x ตรงกับพิกัดแท่ง');
-  });
+  assert.equal(n, 2, 'วาดเฉพาะ flat ที่อยู่ในจอ (time 3, 7)');
+  assert.equal(c.calls.length, 2);
+  assert.deepEqual(c.calls.map(call => [call.t, call.c, call.x, call.y]),
+    [['→', '#f2d24b', 30, 116], ['→', '#f2d24b', 70, 116]], 'ลูกศร → เหลือง y = low + 16px เท่านั้น');
   // ลูกศรตกขอบล่าง plot → ไม่วาด · แท่งนอกจอ (x เกิน) → ไม่วาด
   const c2 = mkCtx();
   assert.equal(M.drawArrows(c2, 400, 300, [{ time: 9, low: 100, state: 'flat' }], { x: () => 10, y: () => 400 }), 0);
@@ -305,6 +306,21 @@ check('ซอร์สไม่มี marker/คำว่า circle เหลื
   assert.equal(/setMarkers/.test(code), false, 'ห้ามเรียก setMarkers อีก');
   assert.equal(/circle/i.test(code), false, 'ห้ามมีคำว่า circle ใน momentum-arrow.js');
   assert.equal(/shape\s*:/.test(code), false, 'ห้ามมี marker shape อีก');
+});
+
+// 16) V4.9.180: drawArrows ต้องกรองเฉพาะ flat จริง — ส่งชุดสถานะผสม สถานะอื่นต้องไม่โผล่
+check('drawArrows กรองเฉพาะ flat (ทดสอบเดี่ยว)', () => {
+  const c = mkCtx();
+  const st = ['up2', 'up1', 'down1', 'down2'];
+  const pts = st.map((s, i) => ({ time: i, low: 100, state: s }));
+  assert.equal(M.drawArrows(c, 400, 300, pts, { x: t => 10 + t * 10, y: () => 100 }), 0);
+  assert.equal(c.calls.length, 0, 'ไม่มีสถานะ flat = ไม่มีลูกศรเลย');
+  const c2 = mkCtx();
+  const mixed = st.concat(['flat']).map((s, i) => ({ time: i, low: 100, state: s }));
+  assert.equal(M.drawArrows(c2, 400, 300, mixed, { x: t => 10 + t * 10, y: () => 100 }), 1);
+  assert.deepEqual(c2.calls.map(x => [x.t, x.c]), [['→', '#f2d24b']]);
+  // ซอร์สต้องมีการกรอง state !== 'flat'
+  assert.equal(/state\s*!==\s*'flat'/.test(code), true, 'drawArrows ต้องมีเงื่อนไขกรอง flat');
 });
 
 console.log('momentum-arrow: ' + cases.length + ' เคสผ่าน');

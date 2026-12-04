@@ -742,7 +742,8 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
   const IS_GOLD = SYM === 'gold' || SYM === 'gcy';
   const SYMBOL = SC.perp || (SC.yahoo === 'GC' ? 'XAUTUSDT' : null); // GC(Yahoo): ใช้ perp ทองต่อปลายกราฟ
   // เวอร์ชันแอป: แก้เล็กเพิ่มเลขท้าย (2 หลัก), เพิ่มฟีเจอร์ใหญ่เพิ่มเลขกลาง
-  const APP_VER = '4.9.177'; // V4.9.172 ของเดิม · V4.9.173 กรอบไซด์เวย์ (sideways.js) · V4.9.174 พื้นขั้นต่ำ 12 แท่งบน TF สูง · V4.9.175 จำกรอบที่เจอไว้ในเครื่อง (เก็บเป็นเวลา) เปิดแอปใหม่ขึ้นทันที ไม่ล้างกรอบทิ้งเมื่อแท่งยังโหลดไม่ครบ
+  // V4.9.178: เพิ่ม "ลูกศรแรงเหวี่ยง" (momentum-arrow.js) — ความชัน LR 20 แท่งปิด ÷ ATR14, 5 สถานะ, debounce 2 แท่ง
+  const APP_VER = '4.9.178'; // V4.9.172 ของเดิม · V4.9.173 กรอบไซด์เวย์ (sideways.js) · V4.9.174 พื้นขั้นต่ำ 12 แท่งบน TF สูง · V4.9.175 จำกรอบที่เจอไว้ในเครื่อง (เก็บเป็นเวลา) เปิดแอปใหม่ขึ้นทันที ไม่ล้างกรอบทิ้งเมื่อแท่งยังโหลดไม่ครบ
   { const sv = document.getElementById('spVer'); if (sv) sv.textContent = 'V' + APP_VER; }
   // ตรวจเวอร์ชันเมื่อเปิดแอป กลับจากพื้นหลัง หรือกลับมาออนไลน์
   (() => {
@@ -3142,6 +3143,7 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
 <script src="donchian-channel.js?v=409164"></script>
 <script src="range-retest.js?v=409120"></script>
 <script src="sideways.js?v=1"></script>
+<script src="momentum-arrow.js?v=409178"></script>
 <script src="siglog.js?v=40998"></script>
 <script src="quant.js?v=20031"></script>
 <script src="aitray.js?v=41018"></script>

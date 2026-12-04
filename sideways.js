@@ -1,4 +1,4 @@
-// V4.9.176 — อินดี้ "กรอบไซด์เวย์" (เส้นสีเหลือง): ตีกรอบสีชมพูรอบช่วงที่ราคาแกว่งแคบ
+// V4.9.177 — อินดี้ "กรอบไซด์เวย์" (เส้นสีเหลือง ไม่มีตัวเลขบนกรอบ): ตีกรอบสีชมพูรอบช่วงที่ราคาแกว่งแคบ
 // เกณฑ์เดียวกับรายงาน XAUUSD M15 (4 ธ.ค. 2026): ความสูงกรอบไม่เกิน k×ATR(14) ณ แท่งเริ่ม
 // ต่อเนื่องกันอย่างน้อย N ชั่วโมง แล้วคัดเอากรอบยาวที่สุดที่ไม่ทับกัน
 // V4.9.175: จำกรอบที่เจอไว้ในเครื่อง (เก็บเป็น "เวลา" ไม่ใช่ลำดับแท่ง) → เปิดแอปใหม่มีกรอบทันที
@@ -43,7 +43,6 @@
 
   let zones = [], sig = '', calcAt = 0, tfKey = '', requestUpdate = () => {};
   let barsCache = [], barsKey = '', barsAt = 0, finds = 0;
-  const font = '10px monospace';
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ on, k: kAtr, h: minH })); } catch (e) {} };
   const invalidate = () => { try { O.markDirty(); } catch (e) {} requestUpdate(); };
   const storeKey = tf => (O.sym || '') + '|' + tf;
@@ -157,9 +156,6 @@
 
     ctx.save();
     ctx.beginPath(); ctx.rect(0, 0, W, h); ctx.clip();
-    ctx.font = font;
-    ctx.textBaseline = 'alphabetic';
-    ctx.textAlign = 'left';
 
     for (let q = 0; q < zones.length; q++) {
       const z = zones[q];
@@ -181,17 +177,7 @@
       ctx.setLineDash([]);
       ctx.strokeRect(left + 0.5, top + 0.5, Math.max(right - left - 1, 1), Math.max(bh - 1, 1));
 
-      // ป้ายราคากรอบ — วาดเฉพาะกรอบที่กว้างพอให้ตัวหนังสืออ่านออก
-      const span = right - left;
-      if (span > 52) {
-        const label = z.lo.toFixed(1) + '–' + z.hi.toFixed(1) + (span > 130 && z.bars ? ' · ' + hoursText(z) : '');
-        ctx.fillStyle = 'rgba(12,14,18,.72)';
-        const tw = ctx.measureText(label).width;
-        const ty = top - 4 > 12 ? top - 4 : top + 13;
-        ctx.fillRect(left + 3, ty - 10, tw + 6, 13);
-        ctx.fillStyle = PINK;
-        ctx.fillText(label, left + 6, ty);
-      }
+      // V4.9.177: ไม่เขียนตัวเลข/ป้ายบนกรอบแล้ว (ผู้ใช้ขอ) — เหลือแค่กล่องกับเส้นขอบ
     }
     ctx.restore();
   }
@@ -201,11 +187,6 @@
   function paintInfo() {
     const el = $('swInfo');
     if (el) el.textContent = 'สีเหลือง = กรอบไซด์เวย์ · แสดง ' + (zones.length || 0) + ' กรอบ · บันทึกไว้ในเครื่องแล้ว เปิดแอปใหม่ขึ้นทันที';
-  }
-  function hoursText(z) {
-    const B = barsCache;
-    const sec = (B && B.length > 1 && B[1].time > B[0].time) ? B[1].time - B[0].time : 900;
-    return (Math.round(z.bars * sec / 360) / 10) + 'ชม.';
   }
 
   function mount() {

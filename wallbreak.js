@@ -1,4 +1,4 @@
-// 🧱 OI Wall Break v0.1 — เทรดตามการทะลุกำแพง OI (ตรงข้าม Session Fade · ใช้ช่วงตลาดแรง/เทรนด์)
+﻿// 🧱 OI Wall Break v0.1 — เทรดตามการทะลุกำแพง OI (ตรงข้าม Session Fade · ใช้ช่วงตลาดแรง/เทรนด์)
 //  กติกา (แบ็กเทส 13–26 พ.ย. +754.6$ PF 1.88 · ช่วง range 1–12 พ.ย. +72.2$): แท่ง M5 ปิดทะลุขอบกำแพง OI (top-3 Call/Put) เกิน $2
 //  → เข้าราคาปิด · SL กลางโซน (strike) · TP 2R · กำแพงละ 1 ไม้/ทิศ/วัน · หักสเปรด $0.50 ในสรุป
 //  โหมดตลาด: ATR(M5) วันนี้ เทียบค่าเฉลี่ยย้อนหลัง ≥1.5× = TREND (เหมาะ Wall Break) · ต่ำกว่า = RANGE (เหมาะ Session Fade)
@@ -8,7 +8,7 @@
   if (!O || !O.hooks || !(O.sym === 'gold' || O.sym === 'gcy')) return;
   const $ = id => document.getElementById(id);
   const KEY = 'oi_wbreak' + (O.psfx || '');
-  const cfg = { on: true, show: true, buf: 2, half: 1.5, tpR: 2, spread: 0.35, maxR: 15 }; // v0.4: สเปรด 0.35 ตามจริง · ตัดไม้ entry ห่าง strike > maxR (R ยักษ์จากราคาเปิดนอกกำแพง) // v0.2: on = เก็บสถิติ · show = แสดงเส้นบนกราฟ (ปิดได้โดยยังเก็บสถิติ)
+  const cfg = { on: true, show: true, buf: 2, half: 1.5, tpR: 3, spread: 0.35, maxR: 15 }; // v0.4: สเปรด 0.35 ตามจริง · ตัดไม้ entry ห่าง strike > maxR (R ยักษ์จากราคาเปิดนอกกำแพง) // v0.2: on = เก็บสถิติ · show = แสดงเส้นบนกราฟ (ปิดได้โดยยังเก็บสถิติ)
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
   const THAI = 7 * 3600, RANGE = 60, HIST_DAYS = 30; // v0.3: 10 → 30 วัน (ครบทุกวันที่มี OI ในชีต ตั้งแต่ 23 ต.ค.)

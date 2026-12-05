@@ -11,7 +11,7 @@
   const cfg = { on: true, show: true, buf: 2, half: 1.5, tpR: 2, spread: 0.5 }; // v0.2: on = เก็บสถิติ · show = แสดงเส้นบนกราฟ (ปิดได้โดยยังเก็บสถิติ)
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
-  const THAI = 7 * 3600, RANGE = 60, HIST_DAYS = 10;
+  const THAI = 7 * 3600, RANGE = 60, HIST_DAYS = 30; // v0.3: 10 → 30 วัน (ครบทุกวันที่มี OI ในชีต ตั้งแต่ 23 ต.ค.)
   const dayStart = t => Math.floor((t - 6 * 3600) / 86400) * 86400 + 6 * 3600;
   const ymd = t => new Date(t * 1000).toISOString().slice(0, 10);
   const isOn = () => cfg.on !== false;

@@ -1,18 +1,21 @@
-// V4.9.184 — อินดี้ "High/Low วันนี้ + PDH/PDL + Swing H/L" พร้อม AI จัดอันดับแนวราคา (DeepSeek)
+// V4.9.185 — อินดี้ "High/Low วันนี้ + PDH/PDL + Swing H/L" พร้อม AI จัดอันดับแนวราคา (ผ่านเซิร์ฟเวอร์แอป)
 //  - High/Low ของวันเทรดปัจจุบัน (เริ่ม 05:00 น. เวลาไทย แบบเดียวกับ tpo.js) + PDH/PDL ของวันก่อนหน้า
 //    วาดเป็นเส้นแนวนอนพร้อมป้ายราคาทางขวา · อัปเดตสดทุกแท่ง (รวมแท่งที่ยังไม่ปิด)
 //  - จุด swing high/low ล่าสุด (pivot 2 แท่งซ้าย/ขวา, ใช้แท่งปิดเท่านั้น) ติดป้าย H/L
-//  - ปุ่ม "AI สแกน" ส่งเฉพาะระดับที่โค้ดคำนวณแล้ว + แท่งล่าสุด ให้ DeepSeek จัดอันดับ แล้วไฮไลต์บนกราฟ
+//  - ปุ่ม "AI สแกน" วิ่งผ่านเซิร์ฟเวอร์ของแอป (O.aiCall → Apps Script ?api=ai_hl) — คีย์อยู่ฝั่งเซิร์ฟเวอร์
+//    ไม่ต้องกรอกคีย์ในมือถือ/เครื่องใหม่ · ส่งเฉพาะระดับที่โค้ดคำนวณแล้ว + แท่งล่าสุด 30 แท่ง
 //    กติกาแข็ง: AI ตอบได้แค่ id ที่มีอยู่ในรายการ · ราคาที่ไฮไลต์มาจากตารางของโค้ดเสมอ
 //    (validateAiAnswer ทิ้ง id แปลกปลอมและไม่เคยอ่านราคาจากคำตอบของ AI)
-//  - ไม่มีคีย์ DeepSeek = วาด high/low ครบตามปกติ · ปุ่ม AI แจ้งสั้น ๆ และไม่ยิง request
-//  - คีย์เก็บใน localStorage ของเครื่องผู้ใช้ (oi_hl_key) เท่านั้น — ไม่อยู่ในโค้ด/รีโป
+//    เซิร์ฟเวอร์ยังเก่า (bad api) หรือใช้ไม่ได้ + มีคีย์สำรองในเครื่อง = ถอยไปเรียก DeepSeek ตรงแบบเดิม
+//  - เซิร์ฟเวอร์ใช้ไม่ได้ + ไม่มีคีย์สำรอง = วาด high/low ครบตามปกติ · ปุ่ม AI แจ้งสาเหตุสั้น ๆ และไม่ยิง request
+//  - คีย์สำรองเก็บใน localStorage ของเครื่องผู้ใช้ (oi_hl_key) เท่านั้น — ไม่อยู่ในโค้ด/รีโป
 (function (root) {
   'use strict';
 
   const DAY = 86400, SESSION_START = 5 * 3600; // วันเทรดเริ่ม 05:00 น. เวลาไทย
   const SWING_K = 2, MAX_SWING = 8, AI_BARS = 30, AI_TIMEOUT = 45000;
-  const AI_ENDPOINT = 'https://api.deepseek.com/chat/completions';
+  const AI_SERVER = 'ai_hl', AI_SERVER_TIMEOUT = 60000; // ทางหลัก: O.aiCall → Apps Script ?api=ai_hl (คีย์อยู่ฝั่งเซิร์ฟเวอร์)
+  const AI_ENDPOINT = 'https://api.deepseek.com/chat/completions'; // ทางสำรอง: เรียกตรงด้วยคีย์สำรองในเครื่อง
   const AI_MODEL = 'deepseek-chat';
 
   // ---------- สูตร (บริสุทธิ์ — เทส headless ผ่าน globalThis.OI_highlow) ----------
@@ -210,12 +213,50 @@
     try { answer = JSON.parse(content); } catch (e) { return { ok: false, error: 'badanswer' }; }
     const picks = validateAiAnswer(answer, o.levels, limit);
     if (!picks.length) return { ok: false, error: 'nopick' };
-    return { ok: true, picks, note: typeof answer.note === 'string' ? answer.note.slice(0, 200) : '', shown: o.levels.length };
+    return { ok: true, picks, note: typeof answer.note === 'string' ? answer.note.slice(0, 200) : '', shown: o.levels.length, via: 'key' };
+  }
+
+  // ---------- AI ผ่านเซิร์ฟเวอร์ของแอป (?api=ai_hl → DeepSeek ด้วยคีย์ฝั่งเซิร์ฟเวอร์) ----------
+  // ไม่มีคีย์ใน payload · คำตอบต้องเป็น {ok, picks:[{id,rank,why}]} — id ถูกกรองซ้ำที่ฝั่งแอปด้วย validateAiAnswer
+  async function aiServerScan(input) {
+    const o = input || {};
+    if (!Array.isArray(o.levels) || !o.levels.length) return { ok: false, error: 'nolevels' };
+    if (typeof o.serverFn !== 'function') return { ok: false, error: 'noserver' };
+    const limit = Math.max(1, Math.min(5, Number(o.limit) || 3));
+    const payload = aiBody({ ...o }, limit);
+    let json;
+    try { json = await o.serverFn(AI_SERVER, payload, o.timeout || AI_SERVER_TIMEOUT); }
+    catch (e) { return { ok: false, error: 'network', message: String((e && e.message) || e) }; }
+    if (!json || typeof json !== 'object') return { ok: false, error: 'badjson' };
+    const err = typeof json.error === 'string' ? json.error.trim() : '';
+    if (err) {
+      // แอปไม่รู้จัก api นี้ = Apps Script ฝั่งเจ้าของยังโหลด .gs เก่า (loader แคช ≤5 นาที)
+      if (/bad api/i.test(err)) return { ok: false, error: 'noapi', message: err };
+      if (/^auth$/i.test(err)) return { ok: false, error: 'auth', message: err };
+      return { ok: false, error: 'server', message: err.slice(0, 160) }; // รวมกรณีได้ HTML/ข้อความยาวจาก Apps Script
+    }
+    const rows = Array.isArray(json.picks) ? json.picks : [];
+    const picks = validateAiAnswer({ ranking: rows }, o.levels, limit);
+    if (!picks.length) return { ok: false, error: 'nopick' };
+    return { ok: true, picks, note: typeof json.note === 'string' ? json.note.slice(0, 200) : '', shown: o.levels.length, cached: !!json.cached, via: 'server' };
+  }
+
+  // เซิร์ฟเวอร์ก่อน · ถ้าเซิร์ฟเวอร์ไม่พร้อมและมีคีย์สำรอง → ทางเดิม (DeepSeek ตรง)
+  // 'nopick' ไม่ fallback (เซิร์ฟเวอร์ทำงานแล้วแต่ไม่เลือกระดับ = ไม่จ่ายเงินซ้ำ)
+  const AI_FALLBACK = { noapi: 1, network: 1, server: 1, badjson: 1, auth: 1 };
+  async function aiScanAuto(input) {
+    const o = input || {};
+    if (typeof o.serverFn !== 'function') return o.key ? aiScan(o) : { ok: false, error: 'nokey' };
+    const s = await aiServerScan(o);
+    if (s.ok || !AI_FALLBACK[s.error]) return s;
+    if (!o.key) return s;
+    const d = await aiScan(o);
+    return d.ok ? { ...d, via: 'key', serverError: s.error } : { ...d, serverError: s.error };
   }
 
   const api = {
-    sessionOf, normalize, daysOf, atrOf, swingsOf, compute, aiBody, aiPayload, validateAiAnswer, aiScan,
-    constants: { DAY, SESSION_START, SWING_K, MAX_SWING, AI_BARS, AI_ENDPOINT, AI_MODEL, AI_SYSTEM }
+    sessionOf, normalize, daysOf, atrOf, swingsOf, compute, aiBody, aiPayload, validateAiAnswer, aiScan, aiServerScan, aiScanAuto,
+    constants: { DAY, SESSION_START, SWING_K, MAX_SWING, AI_BARS, AI_SERVER, AI_SERVER_TIMEOUT, AI_ENDPOINT, AI_MODEL, AI_SYSTEM }
   };
   root.OI_highlow = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -389,13 +430,16 @@
   }
 
   const AI_ERR = {
-    nokey: 'ยังไม่ได้ตั้งคีย์ DeepSeek — วางคีย์ในช่องด้านบน (เก็บในเครื่องนี้เท่านั้น)',
+    nokey: 'ยังไม่ได้ตั้งคีย์สำรอง และหน้านี้เรียกเซิร์ฟเวอร์ AI ไม่ได้ — ไม่ได้ยิง request',
+    noserver: 'หน้านี้ไม่มีทางเรียกเซิร์ฟเวอร์ AI — ใส่คีย์สำรองในช่องด้านบนถ้าจะใช้ AI',
+    noapi: 'เซิร์ฟเวอร์แอปยังไม่รู้จัก AI ของอินดิ้นี้ (Apps Script ยังเก่า — รอ ≤5 นาทีหลังอัปเดต) หรือใส่คีย์สำรอง',
     nolevels: 'ยังไม่มีระดับราคาให้ AI จัดอันดับ',
     nofetch: 'เบราว์เซอร์นี้เรียก fetch ไม่ได้',
-    network: 'ต่อ api.deepseek.com ไม่ได้ (เน็ต/CORS) — ลองใหม่',
-    auth: 'คีย์ DeepSeek ไม่ถูกต้องหรือหมดสิทธิ์',
+    network: 'ต่อเซิร์ฟเวอร์ AI ของแอปไม่ได้ (เน็ต/หมดเวลา) — ลองใหม่',
+    auth: 'รหัสเข้าแอปไม่ถูกต้องหรือหมดอายุ — AI ผ่านเซิร์ฟเวอร์ใช้ไม่ได้ (คีย์สำรองยังใช้ได้)',
+    server: 'เซิร์ฟเวอร์ AI ของแอปตอบข้อผิดพลาด',
     http: 'DeepSeek ตอบผิดพลาด (HTTP)',
-    badjson: 'DeepSeek ตอบไม่ใช่ JSON',
+    badjson: 'เซิร์ฟเวอร์ AI ตอบไม่ใช่ JSON',
     empty: 'DeepSeek ไม่ได้ส่งคำตอบกลับมา',
     badanswer: 'คำตอบ AI ไม่ใช่ JSON ตามรูปแบบ — ไม่ไฮไลต์อะไร',
     nopick: 'AI ไม่ได้เลือกระดับใด (หรือเลือก id ที่ไม่มีในรายการ) — ไม่ไฮไลต์อะไร'
@@ -405,19 +449,21 @@
   async function doScan() {
     if (busy) return;
     const key = getKey();
-    if (!key) { setStatus(AI_ERR.nokey, true); return; }     // ไม่มีคีย์ = ไม่ยิง request
+    const serverFn = typeof O.aiCall === 'function' ? (api, payload, ms) => O.aiCall(api, payload, ms) : null;
+    if (!serverFn && !key) { setStatus(AI_ERR.nokey, true); return; } // ไม่มีทางไหนใช้ได้ = ไม่ยิง request
     if (!view || !view.ready || !view.levels.length) { setStatus(AI_ERR.nolevels, true); return; }
     busy = true;
-    setStatus('AI กำลังจัดอันดับ…', true);
+    setStatus(serverFn ? 'AI กำลังจัดอันดับผ่านเซิร์ฟเวอร์…' : 'AI กำลังจัดอันดับด้วยคีย์สำรอง…', true);
     const bars = O.chartBars ? O.chartBars() : [];
-    const res = await aiScan({
-      key, levels: view.levels, bars, tf: O.tf, last: view.last, atr: view.atr, limit: cfg.limit,
+    const res = await aiScanAuto({
+      key, serverFn, levels: view.levels, bars, tf: O.tf, last: view.last, atr: view.atr, limit: cfg.limit,
       fetchFn: typeof root.fetch === 'function' ? root.fetch.bind(root) : null
     });
     busy = false;
-    if (!res.ok) { setStatus(AI_ERR[res.error] || ('AI ผิดพลาด: ' + res.error), true); return; }
+    if (!res.ok) { setStatus(AI_ERR[res.error] || ('AI ผิดพลาด: ' + (res.message || res.error)), true); return; }
     picks = res.picks; picksTf = O.tf;
-    setStatus('AI เลือก ' + picks.length + ' จาก ' + res.shown + ' ระดับ · ' + clock(), true);
+    const via = res.via === 'server' ? 'เซิร์ฟเวอร์' : 'คีย์สำรอง';
+    setStatus('AI เลือก ' + picks.length + ' จาก ' + res.shown + ' ระดับ (' + via + (res.cached ? ' · ผลเดิม' : '') + ') · ' + clock(), true);
     const pk = $('hlPicks');
     if (pk) {
       pk.style.whiteSpace = 'pre-line';
@@ -435,11 +481,11 @@
       '<i style="background:#22d3ee"></i>High/Low วันนี้ + PDH/PDL</button>' +
       '<button type="button" class="gsb' + (cfg.swing ? ' on' : '') + '" data-hl="swing" aria-pressed="' + cfg.swing + '">จุด Swing H/L</button></div>' +
       '<div class="row ps"><label>AI ไฮไลต์ (ระดับ)<input type="number" min="1" max="5" value="' + cfg.limit + '" data-hl="limit"></label>' +
-      '<button type="button" class="gsb" data-hl="scan">AI สแกน (DeepSeek)</button></div>' +
-      '<div class="row ps"><label style="flex:1">คีย์ DeepSeek<input type="password" data-hl="key" placeholder="sk-…" autocomplete="off" spellcheck="false" style="width:100%"></label>' +
+      '<button type="button" class="gsb" data-hl="scan">AI สแกน (เซิร์ฟเวอร์)</button></div>' +
+      '<div class="row ps"><label style="flex:1">คีย์สำรอง (ไม่ต้องใส่ ถ้าเซิร์ฟเวอร์ใช้ได้)<input type="password" data-hl="key" placeholder="sk-… (ทางสำรองเท่านั้น)" autocomplete="off" spellcheck="false" style="width:100%"></label>' +
       '<button type="button" class="gsb" data-hl="keyclear">ล้างคีย์</button></div>' +
       '<div class="gsinfo">High/Low วันเทรด (เริ่ม 05:00 น. เวลาไทย) · PDH/PDL = วันก่อนหน้า · Swing = pivot 2 แท่งซ้าย/ขวา<br>' +
-      'AI เลือกได้เฉพาะระดับที่โค้ดคำนวณ (ไม่มีราคาจาก AI) · คีย์เก็บใน localStorage ของเครื่องนี้ ไม่ขึ้น GitHub</div>' +
+      'AI สแกนวิ่งผ่านเซิร์ฟเวอร์แอป (คีย์อยู่ฝั่งเซิร์ฟเวอร์ ไม่ต้องกรอก) · เซิร์ฟเวอร์ใช้ไม่ได้จึงใช้คีย์สำรองในเครื่องนี้ · AI เลือกได้เฉพาะระดับที่โค้ดคำนวณ (ไม่มีราคาจาก AI)</div>' +
       '<div class="gsinfo" id="hlStatus" role="status"></div>' +
       '<div class="gsinfo" id="hlPicks"></div>';
     return d;
@@ -473,7 +519,7 @@
         void doScan();
       } else if (act === 'keyclear') {
         try { localStorage.removeItem(KEY_AI); } catch (err) {}
-        setStatus('ล้างคีย์ DeepSeek แล้ว', true);
+        setStatus('ล้างคีย์สำรองแล้ว', true);
       }
     });
     menu.addEventListener('change', e => {
@@ -486,7 +532,7 @@
         const v = String(input.value || '').trim();
         try { if (v) localStorage.setItem(KEY_AI, v); else localStorage.removeItem(KEY_AI); } catch (err) {}
         input.value = '';
-        setStatus(v ? 'บันทึกคีย์ DeepSeek ในเครื่องนี้แล้ว' : 'ล้างคีย์ DeepSeek แล้ว', true);
+        setStatus(v ? 'บันทึกคีย์สำรองในเครื่องนี้แล้ว' : 'ล้างคีย์สำรองแล้ว', true);
       }
     });
     mount();

@@ -221,12 +221,64 @@ function runAI_(reason) {
   return dash;
 }
 
+// ---------- ถาด AI ของอินดี้ High/Low (highlow.js) ----------
+// รับ body จากแอป: {tf, last, atr14, want, levels:[{id,type,price,dist,touches,tag}], bars:[[t,o,h,l,c]…]}
+// ตอบ: {ok, picks:[{id,rank,why}], note, shown} · กติกาแข็ง: เลือกได้เฉพาะ id ที่ส่งไป · ไม่คืนราคาและไม่รับราคาจาก AI
+const HL_SYSTEM_ = [
+  'คุณเป็นผู้ช่วยจัดอันดับ "แนวราคา" ของ XAUUSD (ทองคำ) ให้เทรดเดอร์',
+  'คุณได้รับข้อมูลที่ระบบคำนวณมาแล้วเท่านั้น: แท่งเทียนล่าสุด และรายการระดับราคา (levels) พร้อม id',
+  'หน้าที่: จัดอันดับว่าระดับไหนสำคัญที่สุดตอนนี้ (rank 1 = สำคัญสุด) จากข้อมูลที่ให้',
+  'กติกาเด็ดขาด:',
+  '1) เลือกได้เฉพาะ id ที่อยู่ในรายการ levels ที่ให้มา ห้ามสร้าง id ใหม่',
+  '2) ห้ามใส่ราคาในคำตอบ ห้ามคำนวณหรือเดาราคาใหม่ — ระบบใช้ราคาของ id ที่เลือกเอง',
+  '3) เหตุผลสั้นไม่เกิน 80 ตัวอักษร อ้างตัวเลขที่ให้ (dist, touches, atr14, โครงสร้าง swing)',
+  '4) ถ้าไม่มีระดับที่ควรไฮไลต์ ให้ picks เป็น []',
+  '5) ตอบเป็น JSON เท่านั้น รูปแบบ {"picks":[{"id":"PDH","rank":1,"why":"..."}],"note":"..."}'
+].join('\n');
+
+function aiHL_(snap) {
+  const key = PropertiesService.getScriptProperties().getProperty('DEEPSEEK_API_KEY');
+  if (!key) throw new Error('ยังไม่ได้ใส่ DEEPSEEK_API_KEY');
+  const num = v => { const n = Number(v); return isFinite(n) ? Math.round(n * 100) / 100 : null; };
+  const want = Math.max(1, Math.min(5, Number(snap.want) || 3));
+  // ทำความสะอาดข้อมูลจากแอป: เอาเฉพาะฟิลด์ที่กำหนด id ซ้ำทิ้ง กันของแปลกปลอมหลุดเข้า prompt
+  const seen = {}, levels = [];
+  (Array.isArray(snap.levels) ? snap.levels : []).slice(0, 30).forEach(l => {
+    if (!l) return;
+    const id = String(l.id || '').trim().slice(0, 12);
+    if (!id || seen[id] || !isFinite(Number(l.price))) return;
+    seen[id] = 1;
+    levels.push({ id, type: String(l.type || l.kind || '').slice(0, 8), tag: String(l.tag || '').slice(0, 40), price: num(l.price), dist: num(l.dist), touches: Math.max(0, Number(l.touches) || 0) });
+  });
+  if (!levels.length) throw new Error('ข้อมูลระดับราคาไม่พอ');
+  const bars = (Array.isArray(snap.bars) ? snap.bars : []).slice(-40).filter(b => Array.isArray(b) && b.length >= 5).map(b => [String(b[0]).slice(0, 16), num(b[1]), num(b[2]), num(b[3]), num(b[4])]);
+  const ctx = { symbol: 'XAUUSD', tf: String(snap.tf || '').slice(0, 8), timezone: 'Asia/Bangkok (วันเทรดเริ่ม 05:00)', last: num(snap.last), atr14: num(snap.atr14), want, levels, bars };
+  const body = { model: AI_MODEL, temperature: 0.2, response_format: { type: 'json_object' }, max_tokens: 800,
+    messages: [{ role: 'system', content: HL_SYSTEM_ },
+      { role: 'user', content: 'ข้อมูลล่าสุด (bars = [เวลาไทย, open, high, low, close]):\n' + JSON.stringify(ctx) + '\n\nจัดอันดับไม่เกิน ' + want + ' ระดับ จาก id ที่มีอยู่เท่านั้น' }] };
+  const res = aiFetchJson_('https://api.deepseek.com/chat/completions', { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + key }, payload: JSON.stringify(body) });
+  const A = aiParseJson_(res.choices[0].message.content);
+  const byId = {}; levels.forEach(l => { byId[l.id] = l; });
+  const picked = {}, picks = [];
+  const rows = Array.isArray(A.picks) ? A.picks : (Array.isArray(A.ranking) ? A.ranking : []);
+  rows.forEach((r, i) => {
+    const id = String((r && r.id) || '').trim().slice(0, 12);
+    if (!byId[id] || picked[id]) return; // id ที่ไม่มีในรายการ หรือซ้ำ = ทิ้ง
+    picked[id] = 1;
+    const rank = Number(r && r.rank);
+    picks.push({ id, rank: isFinite(rank) && rank > 0 ? rank : i + 1, why: String((r && r.why) || '').slice(0, 160) });
+  });
+  picks.sort((a, b) => a.rank - b.rank);
+  // คืนแค่ id/rank/why — ไม่มีราคาในคำตอบ (แอปอ่านราคาจากตารางของโค้ดเอง)
+  return { picks: picks.slice(0, want).map((p, i) => ({ id: p.id, rank: i + 1, why: p.why })), note: String(A.note || '').slice(0, 120), shown: levels.length };
+}
+
 // ---------- ปุ่ม "วิเคราะห์" ในแอป (เรียกผ่าน doPost ของ loader) ----------
 // ตรวจรหัสผู้ใช้ด้วย api=login ของ Code.gs เดิม · กันกดถี่: ภายใน 60 วินาทีคืนผลล่าสุด
 function aiWeb_(e) {
   const p = (e && e.parameter) || {};
   const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
-  if (['ai', 'ai_pa', 'ai_minor', 'siglog'].indexOf(p.api) < 0) return out({ error: 'bad api' });
+  if (['ai', 'ai_pa', 'ai_minor', 'ai_hl', 'siglog'].indexOf(p.api) < 0) return out({ error: 'bad api' });
   let ok = false;
   try { const r = JSON.parse(doGet({ parameter: { api: 'login', code: p.code || '' } }).getContent()); ok = !!(r && (r.ok || r.legacy)); } catch (err) { ok = false; }
   if (!ok) return out({ error: 'auth' });
@@ -252,6 +304,20 @@ function aiWeb_(e) {
     cache.put(ck, '1', side ? 10 : 20);
     if (side) { try { return out({ ok: true, side: aiSide_(snap) }); } catch (err) { return out({ error: String(err.message || err).slice(0, 300) }); } }
     try { return out({ ok: true, pa: aiPA_(snap) }); } catch (err) { return out({ error: String(err.message || err).slice(0, 300) }); }
+  }
+  if (p.api === 'ai_hl') {
+    let snap = null; try { snap = JSON.parse((e.postData && e.postData.contents) || 'null'); } catch (err) {}
+    if (!snap || !Array.isArray(snap.levels) || !snap.levels.length) return out({ error: 'ข้อมูลระดับราคาไม่พอ' });
+    // กันกดถี่/ค่าใช้จ่าย: แคชผลตาม TF + ราคาล่าสุด + แท่งล่าสุด + ชุด id 90 วินาที (หลายเครื่องกดพร้อมกัน = เรียก DeepSeek ครั้งเดียว)
+    const sig = [snap.tf, snap.last, (snap.bars || []).slice(-1)[0], (snap.levels || []).map(l => l && l.id).join(',')].join('|');
+    const cache = CacheService.getScriptCache();
+    const ck = 'hl_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, String(sig))).slice(0, 24);
+    const hit = cache.get(ck);
+    if (hit) { try { return out(Object.assign(JSON.parse(hit), { cached: true })); } catch (err) { cache.remove(ck); } }
+    if (cache.get(ck + '_busy')) return out({ error: 'กำลังวิเคราะห์อยู่ — รอสักครู่แล้วกดใหม่' });
+    cache.put(ck + '_busy', '1', 30);
+    try { return out(Object.assign({ ok: true }, aiHL_(snap))); }
+    catch (err) { cache.remove(ck + '_busy'); return out({ error: String(err.message || err).slice(0, 300) }); }
   }
   const cache = CacheService.getScriptCache();
   const last = cache.get('ai_web_last');

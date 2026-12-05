@@ -1,7 +1,7 @@
-// V4.9.184: ชุดทดสอบอินดี้ "High/Low บนกราฟ" (highlow.js) — node ล้วน ไม่ต้องมีเบราว์เซอร์
+// V4.9.185: ชุดทดสอบอินดี้ "High/Low บนกราฟ" (highlow.js) — node ล้วน ไม่ต้องมีเบราว์เซอร์
 // ตรวจ: วันเทรดไทยเริ่ม 05:00 · H/L วันนี้ (รวมแท่งก่อตัว) + PDH/PDL · swing fractal · ตลาดปิด
 //       ข้อมูลไม่พอ · กติกาแข็งของ AI (รับเฉพาะ id ที่โค้ดคำนวณ, ไม่รับราคาที่ AI ตอบ) · ไม่มีคีย์ = ไม่ยิง request
-//       payload ที่ส่งขึ้น API · การต่อสายใน index.html
+//       payload ที่ส่งขึ้น API · ทางเซิร์ฟเวอร์ ai_hl (สำเร็จ / bad api → fallback / ไม่มีคีย์ = ไม่ยิง) · การต่อสายใน index.html
 const fs = require('fs'), vm = require('vm'), assert = require('node:assert/strict');
 const here = __dirname;
 const code = fs.readFileSync(here + '/../highlow.js', 'utf8');
@@ -187,12 +187,12 @@ check('ซอร์ส: ไม่มีคีย์ลับ · endpoint เด�
 });
 
 // 14) ต่อสายใน index.html: script tag + เวอร์ชัน
-check('index.html: มี <script highlow.js?v=…> และ APP_VER ไม่ต่ำกว่า 4.9.184', () => {
+check('index.html: มี <script highlow.js?v=409185> และ APP_VER ไม่ต่ำกว่า 4.9.185', () => {
   const html = fs.readFileSync(here + '/../index.html', 'utf8');
-  assert.match(html, /<script src="highlow\.js\?v=\d+"><\/script>/, 'ต้องมี script tag ของ highlow.js');
+  assert.match(html, /<script src="highlow\.js\?v=409185"><\/script>/, 'ต้องมี script tag highlow.js?v=409185');
   const ver = (html.match(/const APP_VER = '(\d+)\.(\d+)\.(\d+)'/) || []).slice(1).map(Number);
   assert.ok(ver.length === 3, 'ต้องอ่าน APP_VER ได้');
-  assert.ok(ver[0] * 1e6 + ver[1] * 1e3 + ver[2] >= 4009184, 'APP_VER ต้องไม่ต่ำกว่า 4.9.184');
+  assert.ok(ver[0] * 1e6 + ver[1] * 1e3 + ver[2] >= 4009185, 'APP_VER ต้องไม่ต่ำกว่า 4.9.185');
 });
 
 // 15) เสมอ/เท่ากัน = ไม่นับเป็น pivot (จุดกำกวม)
@@ -242,6 +242,100 @@ check('aiScan: ไม่มีระดับ = nolevels · ไม่มี fetc
   assert.equal((await M.aiScan({ key: 'k', levels: M.compute(BARS, NOW).levels })).error, 'nofetch');
 });
 
+// ---------- ทางเซิร์ฟเวอร์ ai_hl (V4.9.185) ----------
+// 28) เซิร์ฟเวอร์ตอบ picks → ไฮไลต์ได้ โดยราคามาจากตารางโค้ดเท่านั้น
+check('AI ผ่านเซิร์ฟเวอร์: สำเร็จ · เรียก api=ai_hl · ราคามาจากโค้ด', async () => {
+  const r = M.compute(BARS, NOW);
+  let seen = null;
+  const res = await M.aiServerScan({ levels: r.levels, bars: BARS, tf: '15m', last: r.last, atr: r.atr,
+    serverFn: async (api, p) => { seen = { api, p }; return { ok: true, picks: [{ id: 'DH', rank: 1, why: 'high วันนี้' }] }; } });
+  assert.equal(seen.api, 'ai_hl');
+  assert.equal(res.ok, true);
+  assert.equal(res.via, 'server');
+  assert.equal(res.picks[0].id, 'DH');
+  assert.equal(res.picks[0].price, 4240, 'ราคาต้องมาจากตารางโค้ด');
+});
+
+// 29) payload ที่ส่งไปเซิร์ฟเวอร์: ไม่มีคีย์ · levels/bars มาจากโค้ดเท่านั้น
+check('payload ไปเซิร์ฟเวอร์: ไม่มีคีย์ · levels ตรงกับที่คำนวณ · bars ≤ AI_BARS', async () => {
+  const r = M.compute(BARS, NOW);
+  let p = null;
+  await M.aiServerScan({ levels: r.levels, bars: BARS, tf: '15m', last: r.last, atr: r.atr,
+    serverFn: async (api, body) => { p = body; return { ok: true, picks: [{ id: 'DH', rank: 1 }] }; } });
+  assert.equal(/sk-/.test(JSON.stringify(p)), false, 'ห้ามมีคีย์ใน payload');
+  assert.equal(JSON.stringify(p.levels.map(l => l.id)), JSON.stringify(r.levels.map(l => l.id)));
+  assert.equal(p.bars.length <= M.constants.AI_BARS, true);
+  assert.equal(p.tf, '15m');
+  assert.equal(typeof p.last, 'number');
+  assert.equal('key' in p, false, 'ไม่มีฟิลด์คีย์ใน body');
+});
+
+// 30) เซิร์ฟเวอร์เก่า (bad api) + มีคีย์สำรอง → ถอยไปเรียก DeepSeek ตรงแบบเดิม
+check('bad api + คีย์สำรอง: fallback ไป DeepSeek ตรง · บอกสาเหตุเดิม · ราคายังจากโค้ด', async () => {
+  const r = M.compute(BARS, NOW);
+  let direct = 0;
+  const res = await M.aiScanAuto({ levels: r.levels, bars: BARS, key: 'sk-test', limit: 3,
+    serverFn: async () => ({ error: 'bad api' }),
+    fetchFn: async () => { direct++; return { ok: true, status: 200, text: async () => JSON.stringify({ choices: [{ message: { content: JSON.stringify({ ranking: [{ id: 'PDH', rank: 1 }] }) } }] }) }; } });
+  assert.equal(res.ok, true);
+  assert.equal(res.via, 'key');
+  assert.equal(res.serverError, 'noapi');
+  assert.equal(direct, 1);
+  assert.equal(res.picks[0].price, 4210);
+});
+
+// 31) เซิร์ฟเวอร์เก่า + ไม่มีคีย์ = แจ้ง noapi และไม่ยิง fetch
+check('bad api + ไม่มีคีย์: error noapi · ไม่ยิง fetch เลย', async () => {
+  const r = M.compute(BARS, NOW);
+  let direct = 0;
+  const res = await M.aiScanAuto({ levels: r.levels, bars: BARS, key: '',
+    serverFn: async () => ({ error: 'bad api' }), fetchFn: async () => { direct++; } });
+  assert.equal(res.ok, false);
+  assert.equal(res.error, 'noapi');
+  assert.equal(direct, 0);
+});
+
+// 32) id แปลกปลอมจากเซิร์ฟเวอร์ถูกทิ้ง · ราคาที่เซิร์ฟเวอร์แนบมาถูกเมิน
+check('เซิร์ฟเวอร์ส่ง id ผี/ราคา: ทิ้ง id ที่ไม่มี · ไม่ใช้ราคาจากคำตอบ', async () => {
+  const r = M.compute(BARS, NOW);
+  const res = await M.aiServerScan({ levels: r.levels, serverFn: async () => ({ ok: true, picks: [
+    { id: 'GHOST', rank: 1, why: 'ผี' }, { id: 'PDH', rank: 2, why: 'กัน', price: 9999 }, { id: 'PDH', rank: 3, why: 'ซ้ำ' }] }) });
+  assert.equal(res.ok, true);
+  assert.equal(JSON.stringify(res.picks.map(p => p.id)), JSON.stringify(['PDH']));
+  assert.equal(res.picks[0].price, 4210, 'ราคามาจากโค้ด ไม่ใช่ 9999');
+});
+
+// 33) เซิร์ฟเวอร์ auth / ตอบ HTML / เน็ตหลุด → error สั้น ๆ ไม่ throw
+check('เซิร์ฟเวอร์: auth · HTML → server · ไม่ใช่ object → badjson · เน็ตหลุด → network', async () => {
+  const r = M.compute(BARS, NOW);
+  const call = serverFn => M.aiServerScan({ levels: r.levels, serverFn });
+  assert.equal((await call(async () => ({ error: 'auth' }))).error, 'auth');
+  assert.equal((await call(async () => ({ error: '<html>Apps Script</html>' }))).error, 'server');
+  assert.equal((await call(async () => null)).error, 'badjson');
+  assert.equal((await call(async () => { throw new Error('timeout'); })).error, 'network');
+});
+
+// 34) เซิร์ฟเวอร์พร้อม = ใช้ก่อนเสมอ แม้มีคีย์สำรอง
+check('มีทั้งเซิร์ฟเวอร์และคีย์สำรอง: ใช้เซิร์ฟเวอร์ก่อน (fetch ตรงไม่ถูกเรียก)', async () => {
+  const r = M.compute(BARS, NOW);
+  let direct = 0;
+  const res = await M.aiScanAuto({ levels: r.levels, key: 'sk-test',
+    serverFn: async () => ({ ok: true, picks: [{ id: 'DH', rank: 1 }] }), fetchFn: async () => { direct++; } });
+  assert.equal(res.ok, true);
+  assert.equal(res.via, 'server');
+  assert.equal(direct, 0);
+});
+
+// 35) เซิร์ฟเวอร์ไม่เลือกระดับ = ไม่ fallback จ่ายเงินซ้ำ
+check('เซิร์ฟเวอร์ตอบ nopick: ไม่ fallback ไปคีย์สำรอง', async () => {
+  const r = M.compute(BARS, NOW);
+  let direct = 0;
+  const res = await M.aiScanAuto({ levels: r.levels, key: 'sk-test',
+    serverFn: async () => ({ ok: true, picks: [] }), fetchFn: async () => { direct++; } });
+  assert.equal(res.error, 'nopick');
+  assert.equal(direct, 0);
+});
+
 // ---------- runtime ปลอม: กราฟ + เมนู ƒx + localStorage ----------
 function mkCtx() {
   const calls = [];
@@ -268,6 +362,7 @@ function runtime(bars, opts = {}) {
   const px = p => 500 - (p - 4240) * 1.2; // 4240 → 500px · 4195 → 554 · 4255 → 482 (อยู่ใน plotH 570 ทั้งหมด)
   const O = { tf: '15m', displayedTF: '15m', psfx: '_t', adj: 0, tzShift: 7 * 3600, hooks: [],
     series: { priceToCoordinate: px }, markDirty() {}, chartBars: () => bars, chart: { timeScale: () => ts } };
+  if (typeof opts.aiCall === 'function') O.aiCall = opts.aiCall; // ทางเซิร์ฟเวอร์ (O.aiCall ใน index.html)
   const win = { OI: O, OI_NEWDEV: opts.newdev !== false, fetch: opts.fetch || (() => { throw new Error('fetch ต้องไม่ถูกเรียก'); }) };
   const document = { hidden: false, getElementById: id => registry.get(id) || null, createElement: makeEl, addEventListener() {} };
   vm.runInContext(code, vm.createContext({ window: win, document,
@@ -354,14 +449,15 @@ check('แท่งใหม่ ⇒ high/low วันนี้อัปเด�
 });
 
 // 26) ค่าคงที่ของอินดี้ต้องตรงกับเอกสาร (05:00 ไทย · pivot 2 · เก็บ 8 จุด · ส่ง 30 แท่ง)
-check('ค่าคงที่: SESSION_START 05:00 · SWING_K 2 · MAX_SWING 8 · AI_BARS 30 · endpoint เดียว', () => {
+check('ค่าคงที่: SESSION_START 05:00 · SWING_K 2 · MAX_SWING 8 · AI_BARS 30 · ai_hl + endpoint สำรอง', () => {
   const c = M.constants;
   assert.equal(c.SESSION_START, 5 * 3600);
   assert.equal(c.DAY, 86400);
   assert.equal(c.SWING_K, 2);
   assert.equal(c.MAX_SWING, 8);
   assert.equal(c.AI_BARS, 30);
-  assert.equal(c.AI_ENDPOINT, 'https://api.deepseek.com/chat/completions');
+  assert.equal(c.AI_SERVER, 'ai_hl', 'ทางหลักคือ api=ai_hl ผ่านเซิร์ฟเวอร์แอป');
+  assert.equal(c.AI_ENDPOINT, 'https://api.deepseek.com/chat/completions', 'ทางสำรองยังเป็น DeepSeek ตรง');
   assert.equal(typeof c.AI_SYSTEM, 'string');
   assert.equal(/ห้ามใส่ราคา/.test(c.AI_SYSTEM), true, 'คำสั่งระบบต้องห้าม AI ใส่ราคา');
 });
@@ -376,6 +472,29 @@ check('แท่ง OHLC ไม่ครบ: คำนวณต่อได้ �
   const more = [];
   for (let i = 0; i < 20; i++) more.push(bar(T0 + i * 900, 4200 + i, 4190 + i, 4195 + i));
   assert.equal(Number.isFinite(M.compute(more, T0 + 18000).atr), true, '20 แท่ง = ATR คำนวณได้');
+});
+
+// 36) หน้าเว็บจริง: กด AI สแกน → O.aiCall('ai_hl') ไม่ใช่ fetch ตรง · ไม่มีคีย์ก็ทำงาน
+check('runtime: กด AI สแกน เรียก O.aiCall(ai_hl) · ไม่มีคีย์ก็ได้ · สถานะบอกเซิร์ฟเวอร์', async () => {
+  const apis = [];
+  const g = runtime(BARS, { aiCall: async a => { apis.push(a); return { ok: true, picks: [{ id: 'DH', rank: 1, why: 'x' }] }; } });
+  g.click('on'); g.click('scan');
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(apis[0], 'ai_hl');
+  const st = g.registry.get('hlStatus');
+  assert(/เซิร์ฟเวอร์/.test(st.textContent), 'สถานะต้องบอกว่าผ่านเซิร์ฟเวอร์ (ได้: ' + st.textContent + ')');
+});
+
+// 37) หน้าเว็บจริง: เซิร์ฟเวอร์เก่า + ไม่มีคีย์ → ข้อความบอกสาเหตุตรง ๆ ไม่ใช่ error
+check('runtime: bad api = ข้อความบอกสาเหตุบน ƒx (ไม่ใช่ error) และไม่ยิง fetch', async () => {
+  let fetched = 0;
+  const g = runtime(BARS, { aiCall: async () => ({ error: 'bad api' }), fetch: () => { fetched++; throw new Error('ห้ามเรียก'); } });
+  g.click('on'); g.click('scan');
+  await new Promise(r => setTimeout(r, 20));
+  const st = g.registry.get('hlStatus');
+  assert(/Apps Script/.test(st.textContent), 'ต้องบอกว่า Apps Script ยังเก่า (ได้: ' + st.textContent + ')');
+  assert.equal(/^error/i.test(st.textContent), false);
+  assert.equal(fetched, 0, 'ไม่มีคีย์ = ไม่ยิง fetch ตรง');
 });
 
 (async () => {

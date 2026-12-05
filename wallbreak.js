@@ -8,7 +8,7 @@
   if (!O || !O.hooks || !(O.sym === 'gold' || O.sym === 'gcy')) return;
   const $ = id => document.getElementById(id);
   const KEY = 'oi_wbreak' + (O.psfx || '');
-  const cfg = { on: true, show: true, buf: 2, half: 1.5, tpR: 2, spread: 0.5 }; // v0.2: on = เก็บสถิติ · show = แสดงเส้นบนกราฟ (ปิดได้โดยยังเก็บสถิติ)
+  const cfg = { on: true, show: true, buf: 2, half: 1.5, tpR: 2, spread: 0.35, maxR: 15 }; // v0.4: สเปรด 0.35 ตามจริง · ตัดไม้ entry ห่าง strike > maxR (R ยักษ์จากราคาเปิดนอกกำแพง) // v0.2: on = เก็บสถิติ · show = แสดงเส้นบนกราฟ (ปิดได้โดยยังเก็บสถิติ)
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
   const THAI = 7 * 3600, RANGE = 60, HIST_DAYS = 30; // v0.3: 10 → 30 วัน (ครบทุกวันที่มี OI ในชีต ตั้งแต่ 23 ต.ค.)
@@ -62,7 +62,7 @@
         if (!dir) continue;
         const kk = z.k + '|' + dir; if (done.has(kk)) continue; done.add(kk);
         const entry = b.close, sl = z.p, R = Math.abs(entry - sl);
-        if (R < 1) continue;
+        if (R < 1 || (cfg.maxR > 0 && R > cfg.maxR)) continue; // v0.4: R เกินกรอบ = ไล่ราคาที่ผ่านไปแล้ว ไม่เข้า
         const tp = entry + dir * cfg.tpR * R;
         let why = null, exit = null, end = i;
         for (let j = i + 1; j < n; j++) {
@@ -144,7 +144,7 @@
     const days = [...new Set(setups.map(s => s.day))].sort();
     const t = today.filter(s => s.pnl !== null);
     return `<b>แบ็กเทส ${fin.length} ไม้${days.length ? ` (${days[0].slice(5)} → ${days[days.length - 1].slice(5)})</b>` : '</b>'} · ชนะ ${fin.length ? Math.round(w / fin.length * 100) : 0}% · ${usd >= 0 ? '+' : ''}${usd.toFixed(1)}$ · PF ${gl ? (gp / gl).toFixed(2) : '∞'} · DD ${dd.toFixed(0)}$<br>` +
-      `<span style="opacity:.75">หักสเปรด $${cfg.spread}/ไม้ · SL กลางโซน · TP ${cfg.tpR}R · กำแพงละ 1 ไม้/ทิศ/วัน</span><br>` +
+      `<span style="opacity:.75">หักสเปรด $${cfg.spread}/ไม้ · SL กลางโซน · TP ${cfg.tpR}R · กำแพงละ 1 ไม้/ทิศ/วัน · R สูงสุด ${cfg.maxR}$</span><br>` +
       `โหมดตลาด: ${mode ? `<b style="color:${mode === 'TREND' ? '#ff9d5c' : '#7fd0ff'}">${mode === 'TREND' ? 'แรง/เทรนด์ → เหมาะ Wall Break' : 'Range → เหมาะ Session Fade'}</b> (ATR วันนี้ ${atrRatio ? (atrRatio * 100).toFixed(0) : '–'}% ของค่าเฉลี่ย)` : '–'}<br>` +
       `วันนี้: ${today.length ? `${today.length} ไม้ · ${t.length ? (t.reduce((a, s) => a + s.pnl, 0) >= 0 ? '+' : '') + t.reduce((a, s) => a + s.pnl, 0).toFixed(1) + '$' : 'ยังไม่จบไม้'}` : 'ยังไม่มี'}`;
   }

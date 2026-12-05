@@ -744,7 +744,7 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
   // เวอร์ชันแอป: แก้เล็กเพิ่มเลขท้าย (2 หลัก), เพิ่มฟีเจอร์ใหญ่เพิ่มเลขกลาง
   // V4.9.178: เพิ่ม "ลูกศรแรงเหวี่ยง" (momentum-arrow.js) — ความชัน LR 20 แท่งปิด ÷ ATR14, 5 สถานะ, debounce 2 แท่ง
   // V4.9.179: momentum-arrow ลูกศรล้วน — ถอด marker (วงกลม) ออก วาดลูกศรบน overlay canvas (O.hooks) แทน
-  const APP_VER = '4.9.181'; // V4.9.181 Wall Break v0.3 แบ็กเทส 10 → 30 วัน (ครบทุกวันที่มี OI ตั้งแต่ 23 ต.ค.)
+  const APP_VER = '4.9.182'; // V4.9.182 Wall Break v0.4: สเปรด 0.35 + ตัดไม้ R > 15$ (entry ไกลกำแพง) // V4.9.181 Wall Break v0.3 แบ็กเทส 10 → 30 วัน // V4.9.180 Momentum Arrow โชว์บนกราฟเฉพาะลูกศรทรงตัว (→ เหลือง) · V4.9.172 ของเดิม · V4.9.173–177 กรอบไซด์เวย์ (sideways.js เส้นเหลือง) · V4.9.178 กลุ่ม "อินดี้ไซเวย์" ใน ƒx: ไลบรารีกลาง (sideways-lib.js) + 5 วิธีหากรอบเหลือง (Value Area / Squeeze / Pool / Mean-Revert / OI Walls)งยังโหลดไม่ครบ
   { const sv = document.getElementById('spVer'); if (sv) sv.textContent = 'V' + APP_VER; }
   // ตรวจเวอร์ชันเมื่อเปิดแอป กลับจากพื้นหลัง หรือกลับมาออนไลน์
   (() => {

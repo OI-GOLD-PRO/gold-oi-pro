@@ -187,12 +187,12 @@ check('ซอร์ส: ไม่มีคีย์ลับ · endpoint เด�
 });
 
 // 14) ต่อสายใน index.html: script tag + เวอร์ชัน
-check('index.html: มี <script highlow.js?v=409185> และ APP_VER ไม่ต่ำกว่า 4.9.185', () => {
+check('index.html: มี <script highlow.js?v=409186> และ APP_VER ไม่ต่ำกว่า 4.9.186', () => {
   const html = fs.readFileSync(here + '/../index.html', 'utf8');
-  assert.match(html, /<script src="highlow\.js\?v=409185"><\/script>/, 'ต้องมี script tag highlow.js?v=409185');
+  assert.match(html, /<script src="highlow\.js\?v=409186"><\/script>/, 'ต้องมี script tag highlow.js?v=409186');
   const ver = (html.match(/const APP_VER = '(\d+)\.(\d+)\.(\d+)'/) || []).slice(1).map(Number);
   assert.ok(ver.length === 3, 'ต้องอ่าน APP_VER ได้');
-  assert.ok(ver[0] * 1e6 + ver[1] * 1e3 + ver[2] >= 4009185, 'APP_VER ต้องไม่ต่ำกว่า 4.9.185');
+  assert.ok(ver[0] * 1e6 + ver[1] * 1e3 + ver[2] >= 4009186, 'APP_VER ต้องไม่ต่ำกว่า 4.9.186');
 });
 
 // 15) เสมอ/เท่ากัน = ไม่นับเป็น pivot (จุดกำกวม)
@@ -310,7 +310,7 @@ check('เซิร์ฟเวอร์: auth · HTML → server · ไม่�
   const r = M.compute(BARS, NOW);
   const call = serverFn => M.aiServerScan({ levels: r.levels, serverFn });
   assert.equal((await call(async () => ({ error: 'auth' }))).error, 'auth');
-  assert.equal((await call(async () => ({ error: '<html>Apps Script</html>' }))).error, 'server');
+  assert.equal((await call(async () => ({ error: '<html>Apps Script</html>' }))).error, 'html');
   assert.equal((await call(async () => null)).error, 'badjson');
   assert.equal((await call(async () => { throw new Error('timeout'); })).error, 'network');
 });
@@ -334,6 +334,46 @@ check('เซิร์ฟเวอร์ตอบ nopick: ไม่ fallback ไ
     serverFn: async () => ({ ok: true, picks: [] }), fetchFn: async () => { direct++; } });
   assert.equal(res.error, 'nopick');
   assert.equal(direct, 0);
+});
+
+// 36) Apps Script ตอบ HTML (ยังไม่ได้ Deploy loader) = เซิร์ฟเวอร์ใช้ไม่ได้ → ไม่มีคีย์ = ไม่ยิง · มีคีย์ = ทางสำรอง
+check('HTML: ไม่มีคีย์ = error html ไม่ยิง fetch · มีคีย์ = ถอยไปคีย์สำรอง', async () => {
+  const r = M.compute(BARS, NOW);
+  let direct = 0;
+  const res = await M.aiScanAuto({ levels: r.levels, key: '',
+    serverFn: async () => ({ error: '<!DOCTYPE html><html>Error</html>' }), fetchFn: async () => { direct++; } });
+  assert.equal(res.error, 'html');
+  assert.equal(direct, 0, 'ไม่มีคีย์ = ห้ามยิง');
+  const ok = await M.aiScanAuto({ levels: r.levels, key: 'sk-test',
+    serverFn: async () => ({ error: '<!DOCTYPE html>' }),
+    fetchFn: async () => { direct++; return { ok: true, status: 200, text: async () => JSON.stringify({ choices: [{ message: { content: JSON.stringify({ ranking: [{ id: 'DH', rank: 1 }] }) } }] }) }; } });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.via, 'key');
+  assert.equal(direct, 1, 'เซิร์ฟเวอร์ใช้ไม่ได้ + มีคีย์ = ยิงตรง 1 ครั้ง');
+});
+
+// 37) เซิร์ฟเวอร์ตอบข้อความปกติ (กำลังวิเคราะห์/กดถี่) + มีคีย์ = ไม่ fallback จ่ายซ้ำ
+check('เซิร์ฟเวอร์ตอบข้อความปกติ: error server · เก็บข้อความไว้แสดง · ไม่ fallback', async () => {
+  const r = M.compute(BARS, NOW);
+  let direct = 0;
+  const res = await M.aiScanAuto({ levels: r.levels, key: 'sk-test',
+    serverFn: async () => ({ error: 'กำลังวิเคราะห์อยู่ — รอสักครู่แล้วกดใหม่' }), fetchFn: async () => { direct++; } });
+  assert.equal(res.error, 'server');
+  assert.equal(/กำลังวิเคราะห์/.test(res.message), true, 'ต้องเก็บข้อความจากเซิร์ฟเวอร์ไว้บอกผู้ใช้');
+  assert.equal(direct, 0, 'เซิร์ฟเวอร์ทำงานอยู่ = ห้ามยิงตรงซ้ำ');
+});
+
+// 38) ซอร์สฝั่งเซิร์ฟเวอร์: ai_hl · แคชผล 120 วิ · ปลด busy · กรอง id · ไม่คืนราคา
+check('ai_dash.gs: api=ai_hl · แคชผล 120 วิ · finally ปลด busy · กรอง id · picks ไม่มีราคา', () => {
+  const gs = fs.readFileSync(here + '/../scripts/ai_dash.gs', 'utf8');
+  assert.equal(/'ai_hl'/.test(gs), true, 'ต้องมี ai_hl ในรายการ api');
+  assert.equal(/function aiHL_\(/.test(gs), true, 'ต้องมี aiHL_');
+  assert.equal(/DEEPSEEK_API_KEY/.test(gs), true, 'คีย์อยู่ฝั่ง Script properties');
+  assert.equal(/cache\.put\(ck, JSON\.stringify\(res\), 120\)/.test(gs), true, 'ต้องแคชผลลัพธ์ 120 วินาที');
+  assert.equal(/finally\s*\{\s*cache\.remove\(ck \+ '_busy'\)/.test(gs), true, 'ต้องปลด busy ใน finally');
+  assert.equal(/if \(!byId\[id\]/.test(gs), true, 'ต้องกรอง id ที่ไม่มีในรายการทิ้ง');
+  assert.equal(/return \{ picks: picks\.slice\(0, want\)\.map\(\(p, i\) => \(\{ id: p\.id, rank: i \+ 1, why: p\.why \}\)\)/.test(gs), true, 'ห้ามคืนราคาจาก AI');
+  assert.equal(/\{"picks":\[\{"id":"PDH"/.test(gs), true, 'system prompt ต้องสั่งรูปแบบ picks');
 });
 
 // ---------- runtime ปลอม: กราฟ + เมนู ƒx + localStorage ----------

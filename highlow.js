@@ -1,4 +1,4 @@
-// V4.9.185 — อินดี้ "High/Low วันนี้ + PDH/PDL + Swing H/L" พร้อม AI จัดอันดับแนวราคา (ผ่านเซิร์ฟเวอร์แอป)
+// V4.9.186 — อินดี้ "High/Low วันนี้ + PDH/PDL + Swing H/L" พร้อม AI จัดอันดับแนวราคา (ผ่านเซิร์ฟเวอร์แอป)
 //  - High/Low ของวันเทรดปัจจุบัน (เริ่ม 05:00 น. เวลาไทย แบบเดียวกับ tpo.js) + PDH/PDL ของวันก่อนหน้า
 //    วาดเป็นเส้นแนวนอนพร้อมป้ายราคาทางขวา · อัปเดตสดทุกแท่ง (รวมแท่งที่ยังไม่ปิด)
 //  - จุด swing high/low ล่าสุด (pivot 2 แท่งซ้าย/ขวา, ใช้แท่งปิดเท่านั้น) ติดป้าย H/L
@@ -9,6 +9,7 @@
 //    เซิร์ฟเวอร์ยังเก่า (bad api) หรือใช้ไม่ได้ + มีคีย์สำรองในเครื่อง = ถอยไปเรียก DeepSeek ตรงแบบเดิม
 //  - เซิร์ฟเวอร์ใช้ไม่ได้ + ไม่มีคีย์สำรอง = วาด high/low ครบตามปกติ · ปุ่ม AI แจ้งสาเหตุสั้น ๆ และไม่ยิง request
 //  - คีย์สำรองเก็บใน localStorage ของเครื่องผู้ใช้ (oi_hl_key) เท่านั้น — ไม่อยู่ในโค้ด/รีโป
+//  V4.9.186: ฝั่ง .gs แคชผล 120 วินาที (กดซ้ำไม่จ่ายซ้ำ) · เซิร์ฟเวอร์ตอบข้อความปกติ (กำลังวิเคราะห์/กดถี่) ไม่ fallback ไปคีย์สำรอง · HTML แยกข้อความ
 (function (root) {
   'use strict';
 
@@ -233,7 +234,8 @@
       // แอปไม่รู้จัก api นี้ = Apps Script ฝั่งเจ้าของยังโหลด .gs เก่า (loader แคช ≤5 นาที)
       if (/bad api/i.test(err)) return { ok: false, error: 'noapi', message: err };
       if (/^auth$/i.test(err)) return { ok: false, error: 'auth', message: err };
-      return { ok: false, error: 'server', message: err.slice(0, 160) }; // รวมกรณีได้ HTML/ข้อความยาวจาก Apps Script
+      if (/^\s*</.test(err) || /<!doctype/i.test(err)) return { ok: false, error: 'html', message: err.slice(0, 160) }; // Apps Script ตอบหน้า HTML = ยังไม่ได้ Deploy loader
+      return { ok: false, error: 'server', message: err.slice(0, 160) }; // ข้อความไทยจากเซิร์ฟเวอร์ (กำลังวิเคราะห์/กดถี่/ข้อมูลไม่พอ)
     }
     const rows = Array.isArray(json.picks) ? json.picks : [];
     const picks = validateAiAnswer({ ranking: rows }, o.levels, limit);
@@ -243,7 +245,8 @@
 
   // เซิร์ฟเวอร์ก่อน · ถ้าเซิร์ฟเวอร์ไม่พร้อมและมีคีย์สำรอง → ทางเดิม (DeepSeek ตรง)
   // 'nopick' ไม่ fallback (เซิร์ฟเวอร์ทำงานแล้วแต่ไม่เลือกระดับ = ไม่จ่ายเงินซ้ำ)
-  const AI_FALLBACK = { noapi: 1, network: 1, server: 1, badjson: 1, auth: 1 };
+  // fallback เฉพาะกรณีเซิร์ฟเวอร์ "ใช้ไม่ได้จริง" — 'server' (ข้อความปกติ เช่น กำลังวิเคราะห์/กดถี่) ไม่ fallback = ไม่จ่ายเงินซ้ำ
+  const AI_FALLBACK = { noapi: 1, network: 1, html: 1, badjson: 1, auth: 1 };
   async function aiScanAuto(input) {
     const o = input || {};
     if (typeof o.serverFn !== 'function') return o.key ? aiScan(o) : { ok: false, error: 'nokey' };
@@ -437,6 +440,7 @@
     nofetch: 'เบราว์เซอร์นี้เรียก fetch ไม่ได้',
     network: 'ต่อเซิร์ฟเวอร์ AI ของแอปไม่ได้ (เน็ต/หมดเวลา) — ลองใหม่',
     auth: 'รหัสเข้าแอปไม่ถูกต้องหรือหมดอายุ — AI ผ่านเซิร์ฟเวอร์ใช้ไม่ได้ (คีย์สำรองยังใช้ได้)',
+    html: 'เซิร์ฟเวอร์ตอบเป็นหน้า HTML — Apps Script ยังไม่ได้ Deploy loader.gs เวอร์ชันใหม่',
     server: 'เซิร์ฟเวอร์ AI ของแอปตอบข้อผิดพลาด',
     http: 'DeepSeek ตอบผิดพลาด (HTTP)',
     badjson: 'เซิร์ฟเวอร์ AI ตอบไม่ใช่ JSON',
@@ -460,7 +464,7 @@
       fetchFn: typeof root.fetch === 'function' ? root.fetch.bind(root) : null
     });
     busy = false;
-    if (!res.ok) { setStatus(AI_ERR[res.error] || ('AI ผิดพลาด: ' + (res.message || res.error)), true); return; }
+    if (!res.ok) { setStatus(res.error === 'server' && res.message ? 'เซิร์ฟเวอร์ AI: ' + res.message : (AI_ERR[res.error] || ('AI ผิดพลาด: ' + (res.message || res.error))), true); return; }
     picks = res.picks; picksTf = O.tf;
     const via = res.via === 'server' ? 'เซิร์ฟเวอร์' : 'คีย์สำรอง';
     setStatus('AI เลือก ' + picks.length + ' จาก ' + res.shown + ' ระดับ (' + via + (res.cached ? ' · ผลเดิม' : '') + ') · ' + clock(), true);

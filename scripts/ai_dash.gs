@@ -316,8 +316,15 @@ function aiWeb_(e) {
     if (hit) { try { return out(Object.assign(JSON.parse(hit), { cached: true })); } catch (err) { cache.remove(ck); } }
     if (cache.get(ck + '_busy')) return out({ error: 'กำลังวิเคราะห์อยู่ — รอสักครู่แล้วกดใหม่' });
     cache.put(ck + '_busy', '1', 30);
-    try { return out(Object.assign({ ok: true }, aiHL_(snap))); }
-    catch (err) { cache.remove(ck + '_busy'); return out({ error: String(err.message || err).slice(0, 300) }); }
+    try {
+      const res = Object.assign({ ok: true }, aiHL_(snap));
+      try { cache.put(ck, JSON.stringify(res), 120); } catch (err) {} // ผลเดิม 120 วินาที: กดซ้ำ/หลายเครื่อง = เรียก DeepSeek ครั้งเดียว
+      return out(res);
+    } catch (err) {
+      return out({ error: String(err.message || err).slice(0, 300) });
+    } finally {
+      cache.remove(ck + '_busy');
+    }
   }
   const cache = CacheService.getScriptCache();
   const last = cache.get('ai_web_last');

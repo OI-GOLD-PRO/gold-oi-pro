@@ -8,7 +8,7 @@
   if (!O || !O.hooks || !(O.sym === 'gold' || O.sym === 'gcy')) return;
   const $ = id => document.getElementById(id);
   const KEY = 'oi_wbreak' + (O.psfx || '');
-  const cfg = { on: true, show: true, buf: 2, half: 1.5, tpR: 3, spread: 0.35, maxR: 15 }; // v0.4: สเปรด 0.35 ตามจริง · ตัดไม้ entry ห่าง strike > maxR (R ยักษ์จากราคาเปิดนอกกำแพง) // v0.2: on = เก็บสถิติ · show = แสดงเส้นบนกราฟ (ปิดได้โดยยังเก็บสถิติ)
+  const cfg = { on: true, show: true, buf: 2, half: 3, tpR: 3, spread: 0.35, maxR: 15 }; // v0.6 (V4.9.189): half 1.5→3.0 ยืนยันบน tick จริง 6 ธ.ค. — ต้องทะลุเกิน half+buf=5$ · PF 1.57→1.80, ไม้ชนะ 29%→36%, net/R 28.4→34.6 · v0.4: สเปรด 0.35 ตามจริง · ตัดไม้ entry ห่าง strike > maxR (R ยักษ์จากราคาเปิดนอกกำแพง) // v0.2: on = เก็บสถิติ · show = แสดงเส้นบนกราฟ (ปิดได้โดยยังเก็บสถิติ)
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
   const THAI = 7 * 3600, RANGE = 60, HIST_DAYS = 30; // v0.3: 10 → 30 วัน (ครบทุกวันที่มี OI ในชีต ตั้งแต่ 23 ต.ค.)

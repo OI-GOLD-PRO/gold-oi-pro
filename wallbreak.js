@@ -8,7 +8,7 @@
   if (!O || !O.hooks || !(O.sym === 'gold' || O.sym === 'gcy')) return;
   const $ = id => document.getElementById(id);
   const KEY = 'oi_wbreak' + (O.psfx || '');
-  const cfg = { on: true, show: true, buf: 2, half: 3, tpR: 3, spread: 0.35, maxR: 15 }; // v0.6 (V4.9.189): half 1.5→3.0 ยืนยันบน tick จริง 6 ธ.ค. — ต้องทะลุเกิน half+buf=5$ · PF 1.57→1.80, ไม้ชนะ 29%→36%, net/R 28.4→34.6 · v0.4: สเปรด 0.35 ตามจริง · ตัดไม้ entry ห่าง strike > maxR (R ยักษ์จากราคาเปิดนอกกำแพง) // v0.2: on = เก็บสถิติ · show = แสดงเส้นบนกราฟ (ปิดได้โดยยังเก็บสถิติ)
+  const cfg = { on: true, show: true, buf: 2, half: 3, tpR: 3, spread: 0.35, maxR: 15, hub: '', hubUrl: 'https://oi-wb-hub.oigoldpro.workers.dev' }; // v0.7: hub = APP_KEY (พิมพ์เองใน localStorage) สำหรับส่งกำแพงให้ EA // v0.6 (V4.9.189): half 1.5→3.0 ยืนยันบน tick จริง 6 ธ.ค. — ต้องทะลุเกิน half+buf=5$ · PF 1.57→1.80, ไม้ชนะ 29%→36%, net/R 28.4→34.6 · v0.4: สเปรด 0.35 ตามจริง · ตัดไม้ entry ห่าง strike > maxR (R ยักษ์จากราคาเปิดนอกกำแพง) // v0.2: on = เก็บสถิติ · show = แสดงเส้นบนกราฟ (ปิดได้โดยยังเก็บสถิติ)
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
   const THAI = 7 * 3600, RANGE = 60, HIST_DAYS = 30; // v0.3: 10 → 30 วัน (ครบทุกวันที่มี OI ในชีต ตั้งแต่ 23 ต.ค.)
@@ -110,6 +110,7 @@
       const i0 = A5.findIndex(b => b.time >= d0);
       walls = i0 >= 0 ? levels(A5[i0].open) : [];
       today = i0 >= 0 && walls.length ? scan(A5, walls, d0, Infinity) : [];
+      pushHub(d0, i0);
       // โหมดตลาด: ATR(M5) ล่าสุด เทียบค่าเฉลี่ยของวันย้อนหลัง
       const aNow = atrOf(A5.slice(Math.max(0, i0)), 14), aLast = aNow.length ? aNow[aNow.length - 1] : NaN;
       const aAvg = atrs.length ? atrs.reduce((x, y) => x + y, 0) / atrs.length : NaN;
@@ -119,6 +120,36 @@
       O.markDirty();
       const box = $('wbBox'); if (box) { box.remove(); mount(); }
     } finally { busy = false; }
+  }
+
+  // ---------- v0.7: ส่งกำแพงขึ้น hub — EA ใช้ตัวเลขชุดเดียวกัน แต่ตัดสินใจเข้าบนแท่ง M5 ของ MT5 เอง ----------
+  let hubMsg = '';
+  function pushHub(d0, i0) {
+    if (!cfg.hub) { hubMsg = 'ยังไม่ตั้งคีย์ hub'; return; }
+    if (i0 < 0 || !walls.length) return;
+    const date = ymd(d0);
+    const payload = {
+      date,
+      ref: +(+A5[i0].open).toFixed(2),
+      walls: walls.map(z => ({ k: +(+z.k).toFixed(2), p: +(+z.p).toFixed(2), side: z.side })),
+      cfg: { half: +cfg.half, buf: +cfg.buf, tpR: +cfg.tpR, maxR: +cfg.maxR, spread: +cfg.spread },
+      src: 'app ' + (typeof APP_VER === 'string' ? APP_VER : ''),
+    };
+    const sig = date + '|' + JSON.stringify(payload.walls) + '|' + JSON.stringify(payload.cfg);
+    let sent = '';
+    try { sent = localStorage.getItem('oi_wb_sent' + (O.psfx || '')) || ''; } catch (e) {}
+    if (sig === sent) { hubMsg = 'hub มีชุดนี้แล้ว'; return; }
+    fetch((cfg.hubUrl || 'https://oi-wb-hub.oigoldpro.workers.dev').replace(/\/+$/, '') + '/plan', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-app-key': cfg.hub },
+      body: JSON.stringify(payload),
+    }).then(r => r.json()).then(j => {
+      if (j && j.ok) {
+        try { localStorage.setItem('oi_wb_sent' + (O.psfx || ''), sig); } catch (e) {}
+        hubMsg = 'ส่งขึ้น hub แล้ว · ' + payload.walls.length + ' กำแพง';
+      } else hubMsg = 'hub ปฏิเสธ: ' + ((j && j.err) || '?');
+      const b = $('wbBox'); if (b) { b.remove(); mount(); }
+    }).catch(e => { hubMsg = 'ส่งไม่ได้: ' + String(e).slice(0, 40); });
   }
 
   function notify() {
@@ -153,8 +184,8 @@
   function section() {
     const d = document.createElement('div'); d.id = 'wbBox'; d.className = 'gsbox';
     const show = cfg.show !== false;
-    d.innerHTML = `<div class="row"><button class="gsb${show ? ' on' : ''}" data-wb="show"><i style="background:#ff9d5c"></i>🧱 OI Wall Break v0.2</button><span class="gsinfo">${show ? '' : 'ปิดแสดงบนกราฟ · ยังเก็บสถิติ'}</span></div>` +
-      (isOn() ? `<div class="row ps"><span class="gsinfo" style="display:block;line-height:1.55;white-space:normal">${stats()}</span></div><div class="row ps"><button class="gsb" data-wb="reload">↻ โหลดใหม่</button><button class="gsb on" data-wb="rec">⏺ บันทึกอยู่</button></div>` : `<div class="row ps"><button class="gsb" data-wb="rec">⏺ เริ่มบันทึก</button></div>`);
+    d.innerHTML = `<div class="row"><button class="gsb${show ? ' on' : ''}" data-wb="show"><i style="background:#ff9d5c"></i>🧱 OI Wall Break v0.7</button><span class="gsinfo">${show ? '' : 'ปิดแสดงบนกราฟ · ยังเก็บสถิติ'}</span></div>` +
+      (isOn() ? `<div class="row ps"><span class="gsinfo" style="display:block;line-height:1.55;white-space:normal">${stats()}</span></div><div class="row ps"><button class="gsb" data-wb="reload">↻ โหลดใหม่</button><button class="gsb${cfg.hub ? ' on' : ''}" data-wb="hub">☁️ ${cfg.hub ? 'hub เปิด' : 'ตั้ง hub'}</button><button class="gsb on" data-wb="rec">⏺ บันทึกอยู่</button></div><div class="row ps"><span class="gsinfo">${hubMsg || ''}</span></div>` : `<div class="row ps"><button class="gsb" data-wb="rec">⏺ เริ่มบันทึก</button></div>`);
     return d;
   }
   function mount() { const m = $('indMenu'); if (!m || m.hidden || $('wbBox')) return; const anchor = $('sfBox') || m.querySelector('.t'); anchor ? anchor.after(section()) : m.prepend(section()); }
@@ -166,6 +197,7 @@
       if (a.dataset.wb === 'show') cfg.show = cfg.show === false; // สลับการแสดงบนกราฟ (สถิติเดินต่อ)
       else if (a.dataset.wb === 'rec') cfg.on = !isOn();          // สลับการเก็บสถิติจริง
       else if (a.dataset.wb === 'reload') { histAt = 0; }
+      else if (a.dataset.wb === 'hub') { const v = prompt('APP_KEY ของ hub (ปล่อยว่าง = ปิดการส่ง):', cfg.hub || ''); if (v === null) return; cfg.hub = v.trim(); }
       else return;
       save(); O.markDirty(); const b = $('wbBox'); if (b) b.remove(); mount(); run(true);
     });

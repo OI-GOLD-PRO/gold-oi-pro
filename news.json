@@ -2,288 +2,82 @@
   "source": "Forex Factory + FXStreet (actual)",
   "events": [
     {
-      "date": "2026-12-01T10:00:00-05:00",
-      "c": "USD",
-      "i": "M",
-      "title": "ISM Manufacturing PMI",
-      "forecast": "55.0",
-      "previous": "55.5",
-      "actual": "55.4",
-      "better": true
-    },
-    {
-      "date": "2026-12-01T10:00:00-05:00",
-      "c": "USD",
-      "i": "M",
-      "title": "JOLTS Job Openings",
-      "forecast": "7.44M",
-      "previous": "7.52M",
-      "actual": "7.74M",
-      "better": true
-    },
-    {
-      "date": "2026-12-03T10:00:00-05:00",
-      "c": "USD",
-      "i": "M",
-      "title": "ISM Services PMI",
-      "forecast": "54.6",
-      "previous": "54.5",
-      "actual": "55.8",
-      "better": true
-    },
-    {
-      "date": "2026-12-04T08:30:00-05:00",
+      "date": "2026-12-09T14:00:00-05:00",
       "c": "USD",
       "i": "H",
-      "title": "Average Hourly Earnings m/m",
-      "forecast": "0.3%",
-      "previous": "0.4%",
-      "actual": "0.2%",
-      "better": false
-    },
-    {
-      "date": "2026-12-04T08:30:00-05:00",
-      "c": "USD",
-      "i": "H",
-      "title": "Non-Farm Employment Change",
-      "forecast": "92K",
-      "previous": "165K",
-      "actual": "-6K",
-      "better": false
-    },
-    {
-      "date": "2026-12-04T08:30:00-05:00",
-      "c": "USD",
-      "i": "H",
-      "title": "Unemployment Rate",
-      "forecast": "4.1%",
-      "previous": "4.1%",
-      "actual": "4.0%",
-      "better": true
-    },
-    {
-      "date": "2026-12-04T10:00:00-05:00",
-      "c": "USD",
-      "i": "M",
-      "title": "Prelim UoM Consumer Sentiment",
-      "forecast": "53.4",
-      "previous": "51.0",
-      "actual": "55.7",
-      "better": true
-    },
-    {
-      "date": "2026-12-04T10:00:00-05:00",
-      "c": "USD",
-      "i": "M",
-      "title": "Prelim UoM Inflation Expectations",
-      "forecast": "",
-      "previous": "4.3%",
-      "actual": "3.5%",
-      "better": null
-    },
-    {
-      "date": "2026-12-08T13:15:00+00:00",
-      "c": "USD",
-      "i": "M",
-      "title": "ADP Employment Change 4-week average",
-      "forecast": "",
-      "previous": "21",
-      "src": "fxstreet"
-    },
-    {
-      "date": "2026-12-08T13:30:00+00:00",
-      "c": "USD",
-      "i": "M",
-      "title": "Nonfarm Productivity",
-      "forecast": "",
-      "previous": "3.6%",
-      "src": "fxstreet"
-    },
-    {
-      "date": "2026-12-08T13:30:00+00:00",
-      "c": "USD",
-      "i": "M",
-      "title": "Unit Labor Costs",
-      "forecast": "",
-      "previous": "-0.7%",
-      "src": "fxstreet"
-    },
-    {
-      "date": "2026-12-09T15:00:00+00:00",
-      "c": "USD",
-      "i": "M",
-      "title": "Existing Home Sales Change (MoM)",
-      "forecast": "",
-      "previous": "-5.5%",
-      "src": "fxstreet"
-    },
-    {
-      "date": "2026-12-09T19:00:00+00:00",
-      "c": "USD",
-      "i": "H",
-      "title": "Fed Interest Rate Decision",
+      "title": "Federal Funds Rate",
       "forecast": "4.25%",
-      "previous": "4%",
-      "src": "fxstreet"
+      "previous": "4.00%"
     },
     {
-      "date": "2026-12-09T19:00:00+00:00",
-      "c": "USD",
-      "i": "H",
-      "title": "Fed Monetary Policy Statement",
-      "forecast": "",
-      "previous": "",
-      "src": "fxstreet"
-    },
-    {
-      "date": "2026-12-09T19:00:00+00:00",
+      "date": "2026-12-09T14:00:00-05:00",
       "c": "USD",
       "i": "H",
       "title": "FOMC Economic Projections",
       "forecast": "",
-      "previous": "",
-      "src": "fxstreet"
+      "previous": ""
     },
     {
-      "date": "2026-12-09T19:00:00+00:00",
+      "date": "2026-12-09T14:00:00-05:00",
       "c": "USD",
       "i": "H",
-      "title": "Interest Rate Projections - 1st year",
+      "title": "FOMC Statement",
       "forecast": "",
-      "previous": "4.1%",
-      "src": "fxstreet"
+      "previous": ""
     },
     {
-      "date": "2026-12-09T19:00:00+00:00",
-      "c": "USD",
-      "i": "H",
-      "title": "Interest Rate Projections - 2nd year",
-      "forecast": "",
-      "previous": "3.9%",
-      "src": "fxstreet"
-    },
-    {
-      "date": "2026-12-09T19:00:00+00:00",
-      "c": "USD",
-      "i": "H",
-      "title": "Interest Rate Projections - 3rd year",
-      "forecast": "",
-      "previous": "3.6%",
-      "src": "fxstreet"
-    },
-    {
-      "date": "2026-12-09T19:00:00+00:00",
-      "c": "USD",
-      "i": "H",
-      "title": "Interest Rate Projections - Current",
-      "forecast": "",
-      "previous": "4.1%",
-      "src": "fxstreet"
-    },
-    {
-      "date": "2026-12-09T19:00:00+00:00",
-      "c": "USD",
-      "i": "H",
-      "title": "Interest Rate Projections - Longer",
-      "forecast": "",
-      "previous": "3.2%",
-      "src": "fxstreet"
-    },
-    {
-      "date": "2026-12-09T19:30:00+00:00",
+      "date": "2026-12-09T14:30:00-05:00",
       "c": "USD",
       "i": "H",
       "title": "FOMC Press Conference",
       "forecast": "",
-      "previous": "",
-      "src": "fxstreet"
+      "previous": ""
     },
     {
-      "date": "2026-12-10T13:30:00+00:00",
+      "date": "2026-12-10T08:30:00-05:00",
       "c": "USD",
       "i": "H",
-      "title": "Consumer Price Index (MoM)",
-      "forecast": "0%",
-      "previous": "0.4%",
-      "src": "fxstreet"
-    },
-    {
-      "date": "2026-12-10T13:30:00+00:00",
-      "c": "USD",
-      "i": "H",
-      "title": "Consumer Price Index (YoY)",
-      "forecast": "3.7%",
-      "previous": "3.7%",
-      "src": "fxstreet"
-    },
-    {
-      "date": "2026-12-10T13:30:00+00:00",
-      "c": "USD",
-      "i": "H",
-      "title": "Consumer Price Index ex Food & Energy (MoM)",
+      "title": "Core CPI m/m",
       "forecast": "0.2%",
-      "previous": "0.3%",
-      "src": "fxstreet"
+      "previous": "0.3%"
     },
     {
-      "date": "2026-12-10T13:30:00+00:00",
+      "date": "2026-12-10T08:30:00-05:00",
       "c": "USD",
       "i": "H",
-      "title": "Consumer Price Index ex Food & Energy (YoY)",
+      "title": "Core CPI y/y",
       "forecast": "2.9%",
-      "previous": "2.6%",
-      "src": "fxstreet"
+      "previous": "2.6%"
     },
     {
-      "date": "2026-12-10T13:30:00+00:00",
+      "date": "2026-12-10T08:30:00-05:00",
       "c": "USD",
-      "i": "M",
-      "title": "Initial Jobless Claims",
-      "forecast": "189",
-      "previous": "181",
-      "src": "fxstreet"
+      "i": "H",
+      "title": "CPI m/m",
+      "forecast": "-0.1%",
+      "previous": "0.4%"
     },
     {
-      "date": "2026-12-10T19:00:00+00:00",
+      "date": "2026-12-10T08:30:00-05:00",
+      "c": "USD",
+      "i": "H",
+      "title": "CPI y/y",
+      "forecast": "3.7%",
+      "previous": "3.7%"
+    },
+    {
+      "date": "2026-12-11T14:00:00-05:00",
       "c": "USD",
       "i": "M",
-      "title": "Monthly Budget Statement",
+      "title": "FOMC Member Waller Speaks",
       "forecast": "",
-      "previous": "-404.1",
-      "src": "fxstreet"
-    },
-    {
-      "date": "2026-12-11T14:40:00+00:00",
-      "c": "USD",
-      "i": "M",
-      "title": "Fed's Goolsbee speech",
-      "forecast": "",
-      "previous": "",
-      "src": "fxstreet"
-    },
-    {
-      "date": "2026-12-11T19:00:00+00:00",
-      "c": "USD",
-      "i": "M",
-      "title": "Fed's Waller speech",
-      "forecast": "",
-      "previous": "",
-      "src": "fxstreet"
-    },
-    {
-      "date": "2026-12-11T19:15:00+00:00",
-      "c": "USD",
-      "i": "M",
-      "title": "Fed's Cook speech",
-      "forecast": "",
-      "previous": "",
-      "src": "fxstreet"
+      "previous": ""
     }
   ],
-  "checked_at": 1796516907,
+  "checked_at": 1796544102,
   "coverage": {
-    "from": 1795928400,
-    "to": 1796533200,
+    "from": 1796533200,
+    "to": 1797138000,
     "timezone": "America/New_York"
   }
 }

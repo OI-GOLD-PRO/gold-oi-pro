@@ -1,27 +1,28 @@
-// V4.9.187 — อินดี้ "Swing High/Low โครงสร้างตลาด · 1 สัปดาห์" + AI จัดอันดับจุด (ผ่านเซิร์ฟเวอร์แอป)
-//  V4.9.187: เปลี่ยนจาก H/L ของวัน + PDH/PDL (เส้นแนวนอน) มาเป็น swing high/low ที่เป็นโครงสร้างตลาดล้วน ๆ
-//  - ไม่มีเส้นในอินดิ้นี้เลย: ถอด DH/DL ของวันนี้, PDH/PDL ของวันก่อนหน้า และ AI ไม่วาดเส้น —
-//    ทุกอย่างเป็นจุด/ป้ายบนกราฟ (วงกลม + ตัวอักษร) เท่านั้น
-//  - swing = pivot ที่ยืนยันแล้ว (แท่งปิด k=2 ซ้าย/ขวา) · จัดโครงสร้างเทียบ swing ชนิดเดียวกันก่อนหน้า
-//    → HH (high สูงกว่าเดิม) / HL (low สูงกว่าเดิม) / LH (high ต่ำกว่าเดิม) / LL (low ต่ำกว่าเดิม)
-//    swing แรกของแต่ละชนิดติดป้าย H / L เฉย ๆ (ยังไม่มีตัวเทียบ)
-//  - แสดงเฉพาะ swing ใน 7 วันย้อนหลังของแท่งล่าสุด — นับเวลาของแท่งจริงใน TF ที่เปิดอยู่
-//    (ไม่ใช่วันปฏิทินแบบเริ่ม 05:00) · กันรกด้วยการข้ามป้ายที่ชนกัน + จำนวนป้ายสูงสุดต่อหน้าจอ
-//  - AI สแกนผ่าน O.aiCall('ai_hl') (คีย์อยู่ฝั่งเซิร์ฟเวอร์ ไม่ต้องกรอก) — AI เลือก/จัดอันดับเฉพาะ id
-//    ของจุดที่โค้ดคำนวณแล้ว · ราคาที่ไฮไลต์มาจากตารางของโค้ดเสมอ (validateAiAnswer ทิ้ง id แปลกปลอม
-//    และไม่เคยอ่านราคาจากคำตอบของ AI) · ไฮไลต์ = วงแหวน magenta + ป้าย AI1/AI2 ไม่มีเส้น
+// V4.9.188 — อินดี้ "Swing High/Low โครงสร้างตลาด · 1 สัปดาห์" (ไม่มีเส้นบนกราฟ)
+//  - swing = pivot ที่ยืนยันแล้วด้วยแท่งปิด k=2 แท่งซ้าย/ขวา (แท่งก่อตัว/แท่งปลายไม่นับ · high เท่ากันไม่นับ)
+//  - ป้ายโครงสร้างเทียบ swing ชนิดเดียวกันตัวก่อนหน้า: HH / LH (high) · HL / LL (low) · ตัวแรกของชนิด = H / L
+//    เทียบกับ swing ก่อนหน้าทั้งหมด (รวมจุดที่อยู่นอกหน้าต่าง 7 วัน) — LH จึงหมายถึง lower high จริง
+//  - โพทเฉพาะ swing ใน 7 วันย้อนหลังของแท่งล่าสุด (lastBar.time − 604800 วินาที ตามเวลาแท่งจริงของ TF
+//    ที่เปิดอยู่ ไม่ใช่วันเทรด 05:00)
+//  - กันรกบน M1/M5: ต่อฝั่งเก็บ "จุดสุดของสัปดาห์" + "จุดใหม่สุด" ไว้เสมอ แล้วตัดจุดที่ราคาใกล้กัน
+//    (< 0.3 ATR) จากใหม่ไปเก่า จนเหลือไม่เกิน 5 จุด/ฝั่ง · ป้ายที่ชนกันบนจอถูกข้าม
+//  - ไม่มีเส้นบนกราฟเลย: ไม่มี price line · ไม่มี moveTo/lineTo/setLineDash — จุด (arc+fill) และ
+//    ข้อความ (fillText) บน overlay canvas เท่านั้น
+//  - AI สแกน: O.aiCall('ai_hl') → Apps Script ?api=ai_hl (คีย์อยู่ฝั่งเซิร์ฟเวอร์ ไม่ต้องกรอก)
+//    AI เลือก/จัดอันดับได้เฉพาะ id ของจุดที่โค้ดคำนวณ → ไฮไลต์เป็นจุดสีทอง + ป้าย AI1/AI2 · ไม่วาดเส้น
+//    ราคาที่ไฮไลต์มาจากตารางของโค้ดเสมอ (validateAiAnswer ทิ้ง id ผี และไม่เคยอ่านราคาจากคำตอบ AI)
 //  - เซิร์ฟเวอร์ใช้ไม่ได้จริง + มีคีย์สำรองในเครื่อง (oi_hl_key) = ถอยไปเรียก DeepSeek ตรงแบบเดิม
-//  - เซิร์ฟเวอร์ตอบข้อความปกติ (กำลังวิเคราะห์/กดถี่/ข้อมูลไม่พอ) = แสดงข้อความนั้น ไม่จ่ายซ้ำ
+//    เซิร์ฟเวอร์ตอบข้อความปกติ (กำลังวิเคราะห์/กดถี่/ข้อมูลไม่พอ) = แสดงข้อความนั้น ไม่จ่ายซ้ำ
 (function (root) {
   'use strict';
 
-  const DAY = 86400, WEEK = 7 * DAY; // หน้าต่างแสดงผล = 7 วันของแท่งจริง
-  const SWING_K = 2;                 // pivot ต้องมีแท่งปิด k แท่งทั้งซ้ายและขวา
-  const MAX_LEVELS = 24;             // จุดสูงสุดที่ส่งให้ AI (เซิร์ฟเวอร์รับ ≤30, id ≤12 ตัวอักษร)
-  const MAX_LABELS = 20;             // จำนวนป้ายสูงสุดต่อหน้าจอ (จุดยังเห็นครบ)
+  const K = 2;                 // แท่งปิดที่ต้องมีทั้งซ้ายและขวาของ pivot
+  const WEEK = 7 * 86400;      // หน้าต่างโพท 7 วัน (วินาที ตามเวลาแท่งจริง)
+  const MAX_PER_SIDE = 5;      // เพดานจุดต่อฝั่ง — กันรกบน M1/M5
+  const GAP_ATR = 0.3;         // ระยะราคาขั้นต่ำระหว่างจุดที่โพท = 0.3 × ATR14
   const AI_BARS = 30, AI_TIMEOUT = 45000;
-  const AI_SERVER = 'ai_hl', AI_SERVER_TIMEOUT = 60000; // ทางหลัก: O.aiCall → Apps Script ?api=ai_hl
-  const AI_ENDPOINT = 'https://api.deepseek.com/chat/completions'; // ทางสำรอง: เรียกตรงด้วยคีย์สำรองในเครื่อง
+  const AI_SERVER = 'ai_hl', AI_SERVER_TIMEOUT = 60000;
+  const AI_ENDPOINT = 'https://api.deepseek.com/chat/completions';
   const AI_MODEL = 'deepseek-chat';
 
   // ---------- สูตร (บริสุทธิ์ — เทส headless ผ่าน globalThis.OI_highlow) ----------
@@ -35,22 +36,9 @@
     return [...map.values()].sort((a, b) => a.time - b.time);
   }
 
-  // ATR(14) แบบ Wilder — ใช้เป็นบริบทให้ AI และเป็นหน่วยวัดระยะ
-  function atrOf(bars, n = 14) {
-    let sum = 0, count = 0, value = null;
-    for (let i = 1; i < bars.length; i++) {
-      const b = bars[i], p = bars[i - 1];
-      if (!Number.isFinite(b.high) || !Number.isFinite(b.low) || !Number.isFinite(p.close)) continue;
-      const tr = Math.max(b.high - b.low, Math.abs(b.high - p.close), Math.abs(b.low - p.close));
-      if (value === null) { sum += tr; count++; if (count === n) value = sum / n; }
-      else value = (value * (n - 1) + tr) / n;
-    }
-    return value;
-  }
-
-  // pivot high/low: สูง/ต่ำกว่าแท่งข้างเคียง k แท่งทั้งสองด้าน (เสมอ/เท่ากัน = ไม่นับ เป็นจุดกำกวม)
-  // ผู้เรียกต้องส่งเฉพาะแท่งที่ปิดแล้ว (ตัดแท่งกำลังก่อตัวออก) — swing ที่ได้จึงเป็น swing ที่ยืนยันแล้ว
-  function swingsOf(bars, k = SWING_K) {
+  // pivot high/low: สูง/ต่ำกว่าแท่งข้างเคียง k แท่งทั้งสองด้าน (เท่ากัน = ไม่นับ เป็นจุดกำกวม)
+  // แท่งที่เป็นทั้ง pivot high และ low (outside bar) นับเป็น high ก่อน — หนึ่งแท่งหนึ่งจุด
+  function swingsOf(bars, k = K) {
     const out = [];
     for (let i = k; i + k < bars.length; i++) {
       let isHigh = true, isLow = true;
@@ -65,87 +53,137 @@
     return out;
   }
 
-  // โครงสร้างตลาด: เทียบ swing ชนิดเดียวกันกับตัวก่อนหน้า (ทั้งประวัติที่โหลดมา ไม่จำกัดหน้าต่าง 7 วัน)
-  //   high: สูงกว่าเดิม = HH · ต่ำกว่า/เท่า = LH   low: ต่ำกว่าเดิม = LL · สูงกว่า/เท่า = HL
-  //   swing แรกของชนิดนั้น = H / L (ยังไม่มีตัวเทียบ)
+  // โครงสร้างตลาด: เทียบกับ swing ชนิดเดียวกันตัวก่อนหน้า (ไม่ใช่ตัวก่อนหน้าเฉย ๆ)
+  // H: สูงกว่าเดิม = HH, ไม่สูงกว่า = LH · L: ต่ำกว่าเดิม = LL, ไม่ต่ำกว่า = HL
   function structureOf(swings) {
-    let prevH = null, prevL = null;
-    return (swings || []).map(s => {
-      let tag;
+    const out = [];
+    let ph = null, pl = null;
+    for (const s of swings || []) {
       if (s.kind === 'H') {
-        tag = prevH === null ? 'H' : (s.price > prevH.price ? 'HH' : 'LH');
-        prevH = s;
-      } else {
-        tag = prevL === null ? 'L' : (s.price < prevL.price ? 'LL' : 'HL');
-        prevL = s;
+        out.push({ ...s, struct: !ph ? 'H' : (s.price > ph.price ? 'HH' : 'LH'), prevPrice: ph ? ph.price : null });
+        ph = s;
+      } else if (s.kind === 'L') {
+        out.push({ ...s, struct: !pl ? 'L' : (s.price < pl.price ? 'LL' : 'HL'), prevPrice: pl ? pl.price : null });
+        pl = s;
       }
-      return { time: s.time, price: s.price, kind: s.kind, tag };
-    });
+    }
+    return out;
   }
 
-  const idOf = s => (s.kind === 'H' ? 'SH' : 'SL') + s.time; // ≤12 ตัวอักษร (epoch 10 หลัก + 2)
-
-  // เลือกจุดที่จะส่งให้ AI (≤ MAX_LEVELS): จุดใหม่สุดของ H/L + สุดสัปดาห์ (high สูงสุด / low ต่ำสุด) + ที่เหลือใหม่→เก่า
-  // จุดที่วาดบนกราฟยังเป็น swings ทั้งหมดในหน้าต่าง — ตัวนี้จำกัดเฉพาะชุดที่ AI เห็น/ไฮไลต์ได้
-  function pickLevels(swings) {
-    if (!swings.length) return [];
-    const keep = new Map();
-    const add = s => { if (s && !keep.has(s.id) && keep.size < MAX_LEVELS) keep.set(s.id, s); };
-    const highs = swings.filter(s => s.kind === 'H');
-    const lows = swings.filter(s => s.kind === 'L');
-    add(highs[highs.length - 1]); add(lows[lows.length - 1]);
-    let top = null, bottom = null;
-    for (const s of highs) if (!top || s.price > top.price) top = s;
-    for (const s of lows) if (!bottom || s.price < bottom.price) bottom = s;
-    add(top); add(bottom);
-    const rest = swings.slice().sort((a, b) => b.time - a.time);
-    for (const s of rest) { if (keep.size >= MAX_LEVELS) break; add(s); }
-    return [...keep.values()].sort((a, b) => a.time - b.time);
+  // ATR(14) แบบ Wilder — หน่วยวัดว่าจุดสองจุดห่างกันพอจะแยกให้อ่านออกไหม
+  function atrOf(bars, n = 14) {
+    let sum = 0, count = 0, value = null;
+    for (let i = 1; i < bars.length; i++) {
+      const b = bars[i], p = bars[i - 1];
+      if (!Number.isFinite(b.high) || !Number.isFinite(b.low) || !Number.isFinite(p.close)) continue;
+      const tr = Math.max(b.high - b.low, Math.abs(b.high - p.close), Math.abs(b.low - p.close));
+      if (value === null) { sum += tr; count++; if (count === n) value = sum / n; }
+      else value = (value * (n - 1) + tr) / n;
+    }
+    return value;
   }
 
-  // คืน swings ในหน้าต่าง 7 วัน (สำหรับวาด) + ตาราง levels (id/ราคา) ที่ AI ได้เห็น
+  const windowFrom = lastTime => lastTime - WEEK;
+
+  // ระยะห่างราคาขั้นต่ำของฝั่งหนึ่ง — 0.3 ATR หรือ 15% ของช่วงราคาฝั่งนั้นเมื่อยังไม่มี ATR
+  function gapOf(atr, side) {
+    if (Number.isFinite(atr) && atr > 0) return atr * GAP_ATR;
+    let hi = -Infinity, lo = Infinity;
+    for (const s of side || []) { if (s.price > hi) hi = s.price; if (s.price < lo) lo = s.price; }
+    return Math.max(0.1, (hi - lo) * 0.15);
+  }
+
+  // ลดจำนวนจุด: ใหม่สุดได้สิทธิ์ก่อน แล้วตัดจุดที่ราคาใกล้จุดที่เก็บแล้ว (< gap) — คืนเรียงเก่า→ใหม่
+  // gap 0 / ไม่ใช่ตัวเลข = เก็บทั้งหมด (ใช้ในเทสต์และเมื่ออยากดูครบ)
+  function thinSwings(swings, gap) {
+    const g = Number.isFinite(gap) && gap > 0 ? gap : 0;
+    const out = [];
+    for (let i = swings.length - 1; i >= 0; i--) {
+      const s = swings[i];
+      if (!g || out.every(k => Math.abs(k.price - s.price) >= g)) out.push(s);
+    }
+    return out.sort((a, b) => a.time - b.time);
+  }
+
+  // เก็บเฉพาะ swing ในหน้าต่าง 7 วันของแท่งล่าสุด + ลดจำนวนให้อ่านง่าย
+  // กติกาที่ห้ามหลุด: จุดสุดของช่วง (high สูงสุด / low ต่ำสุด) และจุดใหม่สุดของแต่ละฝั่งต้องอยู่เสมอ
+  function weekOf(swings, lastTime, atr) {
+    const from = windowFrom(lastTime);
+    const inWin = (swings || []).filter(s => s.time >= from && s.time <= lastTime && (s.kind === 'H' || s.kind === 'L'));
+    const kept = [];
+    for (const kind of ['H', 'L']) {
+      const side = inWin.filter(s => s.kind === kind);
+      if (!side.length) continue;
+      const newest = side[side.length - 1];
+      const extreme = side.reduce((a, b) => (kind === 'H' ? (b.price > a.price ? b : a) : (b.price < a.price ? b : a)), side[0]);
+      let pick = thinSwings(side, gapOf(atr, side));       // ใหม่สุดชนะ · จุดราคาใกล้ถูกตัด
+      if (pick.indexOf(extreme) < 0) pick.push(extreme);    // จุดสุดของสัปดาห์ห้ามหาย
+      if (pick.length > MAX_PER_SIDE) {                     // เกินเพดาน: เก็บใหม่สุด + จุดสุด แล้วเติมจากใหม่→เก่า
+        const keep = [newest];
+        if (extreme !== newest) keep.push(extreme);
+        for (let i = pick.length - 1; i >= 0 && keep.length < MAX_PER_SIDE; i--) if (keep.indexOf(pick[i]) < 0) keep.push(pick[i]);
+        pick = keep;
+      }
+      for (const s of pick) kept.push({ ...s, extreme: s === extreme });
+    }
+    return kept.sort((a, b) => a.time - b.time);
+  }
+
+  // id ต่อฝั่งนับจากจุดใหม่สุด: SH1/SL1 = swing ล่าสุดของฝั่งนั้น (ให้นิ้วชี้ที่ "ตอนนี้" ก่อน)
+  function withIds(swings) {
+    const n = { H: 0, L: 0 };
+    const out = [];
+    for (const s of swings.slice().sort((a, b) => b.time - a.time)) {
+      n[s.kind]++;
+      out.push({ ...s, id: (s.kind === 'H' ? 'SH' : 'SL') + n[s.kind] });
+    }
+    return out.sort((a, b) => a.time - b.time);
+  }
+
+  // คืนทุกอย่างที่วาดได้ + ตาราง levels (id/ราคา) ที่ AI ได้เห็น
   function compute(bars) {
     const B = normalize(bars);
-    const empty = { ready: false, bars: 0, swings: [], levels: [], last: null, atr: null, from: null, to: null, newest: { H: null, L: null }, stats: { highs: 0, lows: 0 } };
+    const empty = { ready: false, bars: 0, swings: [], levels: [], all: 0, last: null, atr: null, windowFrom: null, lastTime: null };
     if (!B.length) return empty;
     const lastBar = B[B.length - 1];
     const atr = atrOf(B);
-    // swing ใช้แท่งปิดเท่านั้น (ตัดแท่งสุดท้ายที่ยังวิ่งอยู่) — ยืนยันแล้วด้วยแท่งปิด k แท่งทางขวา
-    const all = structureOf(swingsOf(B.slice(0, -1), SWING_K));
-    const from = lastBar.time - WEEK; // 7 วันย้อนหลังของแท่งล่าสุด (เวลาแท่งจริง ไม่ใช่วันปฏิทิน 05:00)
-    const swings = all.filter(s => s.time >= from).map(s => ({ ...s, id: idOf(s) }));
-    const last = lastBar.close;
-    const levels = pickLevels(swings).map(s => ({
-      id: s.id, kind: s.kind === 'H' ? 'SH' : 'SL', struct: s.tag,
-      tag: (s.kind === 'H' ? 'Swing High' : 'Swing Low') + ' · ' + s.tag,
-      price: s.price, time: s.time
-    }));
-    for (const l of levels) {
+    // swing ใช้แท่งปิดเท่านั้น (ตัดแท่งสุดท้ายที่ยังวิ่งอยู่)
+    const all = structureOf(swingsOf(B.slice(0, -1), K));
+    const swings = withIds(weekOf(all, lastBar.time, atr));
+    const from = windowFrom(lastBar.time);
+    const winBars = B.filter(b => b.time >= from);
+    const tol = Math.max(0.05, (Number.isFinite(atr) ? atr : 0) * 0.03);
+    const levels = swings.map(s => {
       let touches = 0;
-      for (const b of B) if (b.low <= l.price && b.high >= l.price) touches++; // จำนวนแท่งที่ราคาแตะจุดนี้
-      l.touches = touches;
-      l.dist = Number.isFinite(last) ? last - l.price : null; // + = จุดอยู่ใต้ราคา
-    }
-    const highs = swings.filter(s => s.kind === 'H');
-    const lows = swings.filter(s => s.kind === 'L');
+      for (const b of winBars) if (b.high >= s.price - tol && b.low <= s.price + tol) touches++; // แท่งใน 7 วันที่ราคาแตะโซนจุดนี้
+      return {
+        id: s.id,
+        kind: s.kind === 'H' ? 'SH' : 'SL',
+        struct: s.struct,
+        tag: (s.kind === 'H' ? 'Swing High ' : 'Swing Low ') + s.struct + (s.extreme ? ' · จุดสุดของสัปดาห์' : ''),
+        price: s.price,
+        time: s.time,
+        dist: Number.isFinite(lastBar.close) ? lastBar.close - s.price : null,
+        touches
+      };
+    });
     return {
-      ready: true, bars: B.length, last, atr, from, to: lastBar.time, swings, levels,
-      newest: { H: highs.length ? highs[highs.length - 1].id : null, L: lows.length ? lows[lows.length - 1].id : null },
-      stats: { highs: highs.length, lows: lows.length }
+      ready: true, bars: B.length, all: all.length, swings, levels,
+      last: lastBar.close, atr, windowFrom: from, lastTime: lastBar.time
     };
   }
 
   // ---------- AI (DeepSeek) ----------
   const AI_SYSTEM = [
-    'คุณเป็นผู้ช่วยจัดอันดับ "จุด swing high/low ที่เป็นโครงสร้างตลาด" ของ XAUUSD (ทองคำ) ให้เทรดเดอร์',
-    'คุณได้รับข้อมูลที่ระบบคำนวณมาแล้วเท่านั้น: แท่งเทียนล่าสุด และรายการจุด swing (levels) พร้อม id และป้ายโครงสร้าง (HH/HL/LH/LL)',
-    'หน้าที่: จัดอันดับว่าจุดไหนสำคัญที่สุดตอนนี้ (rank 1 = สำคัญสุด) จากข้อมูลที่ให้',
+    'คุณเป็นผู้ช่วยจัดอันดับ "จุด Swing High/Low โครงสร้างตลาด" ของ XAUUSD (ทองคำ) ให้เทรดเดอร์',
+    'ข้อมูลที่ได้รับมาจากระบบคำนวณมาแล้วเท่านั้น: แท่งเทียนล่าสุด และรายการจุด swing (levels) พร้อม id, โครงสร้างตลาด (H/HH/LH ของ high และ L/HL/LL ของ low), ราคา, dist, touches',
+    'หน้าที่: จัดอันดับว่าจุดไหนสำคัญที่สุดตอนนี้ (rank 1 = สำคัญสุด) เพื่อให้แอปไฮไลต์จุดนั้นบนกราฟ — ไม่มีการวาดเส้น',
     'กติกาเด็ดขาด:',
     '1) เลือกได้เฉพาะ id ที่อยู่ในรายการ levels ที่ให้มา ห้ามสร้าง id ใหม่',
     '2) ห้ามใส่ราคาในคำตอบ ห้ามคำนวณหรือเดาราคาใหม่ — ระบบใช้ราคาของ id ที่เลือกเอง',
-    '3) เหตุผลสั้นไม่เกิน 80 ตัวอักษร อ้างข้อมูลที่ให้ (dist, touches, atr14, ป้าย HH/HL/LH/LL)',
+    '3) เหตุผลสั้นไม่เกิน 80 ตัวอักษร อ้างตัวเลขที่ให้ (โครงสร้าง HH/HL/LH/LL, dist, touches, atr14)',
     '4) ถ้าไม่มีจุดที่ควรไฮไลต์ ให้ ranking เป็น []',
-    '5) ตอบเป็น JSON เท่านั้น รูปแบบ {"ranking":[{"id":"SH1700000000","rank":1,"why":"..."}],"note":"..."}'
+    '5) ตอบเป็น JSON เท่านั้น รูปแบบ {"ranking":[{"id":"SH1","rank":1,"why":"..."}],"note":"..."}'
   ].join('\n');
 
   const stamp = t => new Date(t * 1000).toISOString().slice(5, 16).replace('T', ' ');
@@ -156,11 +194,12 @@
     return {
       symbol: 'XAUUSD',
       tf: ctx.tf || null,
-      window: '7d swings',
+      timezone: 'Asia/Bangkok',
+      window_days: Math.round(WEEK / 86400),
       last: r2(ctx.last),
       atr14: r2(ctx.atr),
       want: limit,
-      levels: (ctx.levels || []).map(l => ({ id: l.id, kind: l.kind, tag: l.tag, price: r2(l.price), dist: r2(l.dist), touches: l.touches })),
+      levels: (ctx.levels || []).map(l => ({ id: l.id, type: l.kind, tag: l.tag, price: r2(l.price), dist: r2(l.dist), touches: l.touches })),
       bars: (ctx.bars || []).slice(-AI_BARS).map(b => [stamp(b.time), r2(b.open), r2(b.high), r2(b.low), r2(b.close)])
     };
   }
@@ -180,7 +219,7 @@
     };
   }
 
-  // คำตอบ AI → รายการที่ไฮไลต์ได้ · ราคาอ่านจาก levels ของโค้ดเท่านั้น (ไม่เคยอ่านฟิลด์ price ของ AI)
+  // คำตอบ AI → รายการจุดที่ไฮไลต์ได้ · ราคาอ่านจาก levels ของโค้ดเท่านั้น (ไม่เคยอ่านฟิลด์ price ของ AI)
   function validateAiAnswer(answer, levels, limit) {
     const byId = new Map((levels || []).map(l => [l.id, l]));
     const rows = Array.isArray(answer && answer.ranking) ? answer.ranking : [];
@@ -193,7 +232,7 @@
       seen.add(id);
       const rank = Number(row.rank);
       out.push({
-        id, price: lv.price, kind: lv.kind, tag: lv.tag, time: lv.time,
+        id, price: lv.price, kind: lv.kind, struct: lv.struct, tag: lv.tag, time: lv.time,
         rank: Number.isFinite(rank) ? rank : out.length + 1,
         why: typeof row.why === 'string' ? row.why.slice(0, 160) : ''
       });
@@ -269,7 +308,7 @@
 
   // เซิร์ฟเวอร์ก่อน · ถ้าเซิร์ฟเวอร์ไม่พร้อมและมีคีย์สำรอง → ทางเดิม (DeepSeek ตรง)
   // 'nopick' ไม่ fallback (เซิร์ฟเวอร์ทำงานแล้วแต่ไม่เลือกจุด = ไม่จ่ายเงินซ้ำ)
-  // fallback เฉพาะกรณีเซิร์ฟเวอร์ "ใช้ไม่ได้จริง" — 'server' (ข้อความปกติ เช่น กำลังวิเคราะห์/กดถี่) ไม่ fallback = ไม่จ่ายเงินซ้ำ
+  // 'server' (ข้อความปกติ เช่น กำลังวิเคราะห์/กดถี่) ไม่ fallback = ไม่จ่ายเงินซ้ำ
   const AI_FALLBACK = { noapi: 1, network: 1, html: 1, badjson: 1, auth: 1 };
   async function aiScanAuto(input) {
     const o = input || {};
@@ -282,121 +321,95 @@
   }
 
   const api = {
-    normalize, atrOf, swingsOf, structureOf, pickLevels, compute, aiBody, aiPayload, validateAiAnswer, aiScan, aiServerScan, aiScanAuto,
-    constants: { DAY, WEEK, SWING_K, MAX_LEVELS, MAX_LABELS, AI_BARS, AI_SERVER, AI_SERVER_TIMEOUT, AI_ENDPOINT, AI_MODEL, AI_SYSTEM }
+    normalize, swingsOf, structureOf, atrOf, gapOf, windowFrom, thinSwings, weekOf, withIds, compute,
+    aiBody, aiPayload, validateAiAnswer, aiScan, aiServerScan, aiScanAuto,
+    constants: { K, WEEK, MAX_PER_SIDE, GAP_ATR, AI_BARS, AI_SERVER, AI_SERVER_TIMEOUT, AI_ENDPOINT, AI_MODEL, AI_SYSTEM }
   };
   root.OI_highlow = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 
   const O = root.OI;
   if (!O || !O.chart) return; // headless (เทสต์) = จบที่สูตร
-
   // ---------- ค่าตั้งต่อเครื่อง ----------
   const KEY = 'oi_hl' + (O.psfx || '');
   const KEY_AI = 'oi_hl_key'; // คีย์ AI ใช้ร่วมทุก pane ในเครื่องเดียว
-  const cfg = { on: !root.OI_NEWDEV, limit: 3 }; // V4.9.29: เครื่องใหม่ปิดเป็นค่าเริ่ม
+  const cfg = { on: !root.OI_NEWDEV, tags: true, limit: 3 }; // เครื่องใหม่ปิดเป็นค่าเริ่ม (กติกา V4.9.29)
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   cfg.on = cfg.on === true;
+  cfg.tags = cfg.tags !== false;
   cfg.limit = Math.max(1, Math.min(5, Math.round(Number(cfg.limit) || 3)));
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ on: cfg.on, limit: cfg.limit })); } catch (e) {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ on: cfg.on, tags: cfg.tags, limit: cfg.limit })); } catch (e) {} };
   const getKey = () => { try { return String(localStorage.getItem(KEY_AI) || '').trim(); } catch (e) { return ''; } };
 
   const $ = id => document.getElementById(id);
-  let view = null, picks = null, picksTf = '', busy = false, hooked = false, sig = '', note = '', shown = '';
+  let view = null, picks = null, busy = false, hooked = false, sig = '', note = '';
 
   const FONT = '600 10px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
-  const FONT_AI = '700 9px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
 
   function redraw() {
     try { if (typeof O.markDirty === 'function') O.markDirty(); } catch (e) {}
   }
 
-  // ---------- วาดบน overlay canvas (O.hooks ชั้นเดียวกับแถบ OI) — จุด/ป้ายเท่านั้น ไม่มีเส้น ----------
+  // ---------- วาดบน overlay canvas (O.hooks ชั้นเดียวกับแถบ OI) ----------
+  // ไม่มีการวาดเส้นใด ๆ: จุด (arc+fill) และข้อความ (fillText) เท่านั้น
   function paint(c, w, h) {
-    if (!cfg.on || !view || !view.ready || !O.series || !O.chart) return;
+    if (!cfg.on || !view || !view.ready || !view.swings.length || !O.series || !O.chart) return;
     const ts = O.chart.timeScale();
     const plotH = Math.max(0, h - (typeof ts.height === 'function' ? ts.height() : 0));
     const plotW = Math.max(0, Math.min(w, typeof ts.width === 'function' ? ts.width() : w));
     if (!(plotH > 0) || !(plotW > 0)) return;
     const yOf = p => { try { return O.series.priceToCoordinate(p); } catch (e) { return null; } };
     const xOf = t => { try { return ts.timeToCoordinate(t); } catch (e) { return null; } };
+    const byId = new Map((picks || []).map(p => [p.id, p]));
+    const narrow = plotW < 420; // จอ 390px: ป้ายสั้น (HH/HL/LH/LL) ไม่มีราคาต่อท้าย
+
+    const items = [];
+    for (const s of view.swings) {
+      const x = xOf(s.time), y = yOf(s.price);
+      if (x === null || !Number.isFinite(x) || y === null || !Number.isFinite(y)) continue;
+      if (x < -12 || x > plotW + 12 || y < -12 || y > plotH + 12) continue;
+      items.push({ s, x, y, hit: byId.get(s.id) || null });
+    }
+    if (!items.length) return;
 
     c.save();
     c.beginPath(); c.rect(0, 0, plotW, plotH); c.clip();
-    c.font = FONT; c.textBaseline = 'middle';
+    c.font = FONT; c.textBaseline = 'middle'; c.textAlign = 'center';
 
-    // 1) จุด swing ที่อยู่ในจอ (จุดเล็ก ๆ ไม่มีเส้น) — ห่างกัน < 3px ไม่ต้องซ้ำ
-    const dots = [];
-    let lastXH = -99, lastXL = -99;
-    for (const s of view.swings) {
-      const x = xOf(s.time), y = yOf(s.price);
-      if (x === null || !Number.isFinite(x) || x < -12 || x > plotW + 12) continue;
-      if (y === null || !Number.isFinite(y) || y < -6 || y > plotH + 6) continue;
-      dots.push({ s, x, y });
-      const px = s.kind === 'H' ? lastXH : lastXL;
-      if (Math.abs(x - px) < 3) continue;
-      if (s.kind === 'H') lastXH = x; else lastXL = x;
-      c.fillStyle = s.kind === 'H' ? '#ff9f43' : '#4dabf7';
-      c.beginPath(); c.arc(x, s.kind === 'H' ? y - 2 : y + 2, 2, 0, Math.PI * 2); c.fill();
-    }
-
-    // 2) ป้ายโครงสร้าง H/HH/LH/L — ใหม่สุดได้ที่ก่อน, ป้ายที่ชนกันถูกข้าม, ไม่เกิน MAX_LABELS ต่อจอ
-    const list = dots.slice().sort((a, b) => b.s.time - a.s.time);
-    const placed = [];
-    let count = 0;
-    for (const d of list) {
-      if (count >= MAX_LABELS) break;
-      const isHigh = d.s.kind === 'H';
-      const withPrice = d.s.id === view.newest.H || d.s.id === view.newest.L;
-      const text = withPrice ? d.s.tag + ' ' + d.s.price.toFixed(2) : d.s.tag;
-      const tw = c.measureText(text).width;
-      const bx = Math.max(3, Math.min(d.x - tw / 2, plotW - tw - 3));
-      // ป้ายของใหม่สุดชนกับป้ายเก่า → เลื่อนขึ้น/ลงทีละขั้น 12px แทนการทิ้งป้าย
-      let hit = null;
-      for (const step of (isHigh ? [0, -12, -24, 12] : [0, 12, 24, -12])) {
-        const yy = (isHigh ? d.y - 10 : d.y + 10) + step;
-        if (yy < 8 || yy > plotH - 8) continue;
-        const box = { x: bx - 2, y: yy - 6, w: tw + 4, h: 12 };
-        if (placed.some(p => !(box.x + box.w < p.x || box.x > p.x + p.w || box.y + box.h < p.y || box.y > p.y + p.h))) continue;
-        hit = { yy, box };
-        break;
+    // 1) จุดของ swing ทุกจุด — จุดที่ AI เลือกได้วงเรืองแสง + จุดใหญ่ขึ้น (ไม่ใช่เส้น)
+    for (const it of items) {
+      const isHigh = it.s.kind === 'H';
+      if (it.hit) {
+        c.globalAlpha = 0.22; c.fillStyle = '#ffd23f';
+        c.beginPath(); c.arc(it.x, it.y, 7, 0, Math.PI * 2); c.fill();
+        c.globalAlpha = 1;
       }
-      if (!hit) continue;
-      placed.push(hit.box);
-      c.fillStyle = 'rgba(11,16,32,.78)';
-      c.fillRect(hit.box.x, hit.box.y, hit.box.w, hit.box.h);
-      c.textAlign = 'left';
-      c.fillStyle = isHigh ? '#ffb066' : '#7cc4ff';
-      c.fillText(text, bx, hit.yy);
-      count++;
+      c.fillStyle = it.hit ? '#ffd23f' : (isHigh ? '#ff8a3d' : '#4dabf7');
+      c.beginPath(); c.arc(it.x, it.y, it.hit ? 3.4 : 2.4, 0, Math.PI * 2); c.fill();
     }
 
-    // 3) จุดที่ AI เลือก — วงแหวน magenta + ป้าย AI1/AI2 (ไม่มีเส้น)
-    if (picks && picks.length) {
-      picks.forEach((p, i) => {
-        const s = view.swings.find(x => x.id === p.id);
-        if (!s) return;
-        const x = xOf(s.time), y = yOf(s.price);
-        if (x === null || !Number.isFinite(x) || x < -8 || x > plotW + 8) return;
-        if (y === null || !Number.isFinite(y) || y < 0 || y > plotH) return;
-        const cy = s.kind === 'H' ? y - 2 : y + 2;
-        c.strokeStyle = '#ff3fb4'; c.lineWidth = 1.5;
-        c.beginPath(); c.arc(x, cy, 6.5, 0, Math.PI * 2); c.stroke();
-        const chip = 'AI' + (i + 1);
-        c.font = FONT_AI;
-        const cw = c.measureText(chip).width + 6;
-        const cx = Math.min(Math.max(2, x + 8), plotW - cw - 2);
-        const ty = s.kind === 'H' ? y - 22 : y + 12;
-        if (ty >= 2 && ty <= plotH - 12) {
-          c.fillStyle = 'rgba(255,63,180,.95)';
-          c.fillRect(cx, ty, cw, 11);
-          c.fillStyle = '#0b1020';
-          c.textAlign = 'left';
-          c.fillText(chip, cx + 3, ty + 6);
-        }
-        c.font = FONT;
-      });
-    }
+    // 2) ป้าย: HH/HL/LH/LL (ตัวแรกของชนิด = H/L) · จอกว้างต่อท้ายด้วยราคา · จุดที่ AI เลือกขึ้นต้นด้วย AI1/AI2
+    const placed = [];
+    const drawLabel = it => {
+      const s = it.s, isHigh = s.kind === 'H';
+      let text = cfg.tags ? s.struct : (isHigh ? 'H' : 'L');
+      if (!narrow) text += ' ' + s.price.toFixed(2);
+      if (it.hit) text = 'AI' + it.hit.rank + ' ' + text;
+      const ty = it.y + (isHigh ? -13 : 13);
+      if (ty < 8 || ty > plotH - 8) return;
+      const tw = c.measureText(text).width;
+      if (placed.some(b => Math.abs(b.x - it.x) < (b.w + tw) / 2 + 4 && Math.abs(b.y - ty) < 11)) return; // กันป้ายทับกัน
+      placed.push({ x: it.x, y: ty, w: tw });
+      let tx = it.x, align = 'center';
+      if (it.x + tw / 2 > plotW - 2) { tx = plotW - 2; align = 'right'; }
+      else if (it.x - tw / 2 < 2) { tx = 2; align = 'left'; }
+      c.textAlign = align;
+      c.fillStyle = it.hit ? '#ffd23f' : (isHigh ? '#ffb37a' : '#8ecbff');
+      c.fillText(text, tx, ty);
+      c.textAlign = 'center';
+    };
+    for (const it of items) if (!it.hit) drawLabel(it); // จุดที่ AI เลือกวาดทีหลัง = ได้ที่ก่อน
+    for (const it of items) if (it.hit) drawLabel(it);
     c.restore();
   }
 
@@ -409,46 +422,50 @@
   }
 
   // ---------- รีเฟรช ----------
-  function setStatus(msg, persist) {
-    showStatus(msg);
-    if (persist) note = msg;
-  }
-  function showStatus(msg) {
-    shown = msg;
+  function setStatus(msg) {
     const el = $('hlStatus');
     if (el) el.textContent = msg;
   }
-  function baseStatus() {
-    if (!view || !view.ready) return 'ยังไม่มีแท่งราคาบนกราฟ';
-    if (!view.swings.length) return 'ยังไม่พบ swing ที่ยืนยันแล้วใน 7 วันล่าสุด (ต้องมีแท่งปิดอย่างน้อย ' + (SWING_K * 2 + 1) + ' แท่ง)';
-    return 'Swing 7 วัน: H ' + view.stats.highs + ' · L ' + view.stats.lows + ' · HH/HL/LH/LL เทียบ swing ชนิดเดียวกันก่อนหน้า · แสดงเฉพาะป้ายที่ไม่ชนกัน';
-  }
   function syncStatus() {
-    if (!cfg.on) { showStatus(''); return; }
-    showStatus(note || baseStatus());
+    let msg = '';
+    if (cfg.on) {
+      if (note) msg = note;
+      else if (!view || !view.ready) msg = 'ยังไม่มีแท่งราคาบนกราฟ';
+      else if (!view.swings.length) msg = 'ยังไม่มี swing ที่ยืนยันแล้วใน 7 วัน (ต้องมีแท่งปิดอย่างน้อย ' + (2 * K + 1) + ' แท่ง)';
+      else msg = 'โพท ' + view.swings.length + ' จุดใน 7 วัน (จาก ' + view.all + ' swing ที่ยืนยันแล้ว)';
+    }
+    setStatus(msg);
+  }
+
+  function renderPicks() {
+    const pk = $('hlPicks');
+    if (!pk) return;
+    pk.style.whiteSpace = 'pre-line';
+    pk.textContent = (picks || []).map((p, i) => (i + 1) + '. ' + p.id + ' ' + (p.struct || '') + ' ' + p.price.toFixed(2) + ' — ' + p.why).join('\n');
   }
 
   function refresh() {
     if (!cfg.on) {
       if (view || picks) { view = null; picks = null; redraw(); }
-      showStatus('');
+      setStatus('');
       return;
     }
     if (document.hidden) return;
     ensureHook();
     const bars = O.chartBars ? O.chartBars() : [];
-    const id = [O.tf, O.displayedTF, bars.length, bars[0] && bars[0].time,
-      bars.length ? bars[bars.length - 1].time : '', bars.length ? bars[bars.length - 1].high : '',
-      bars.length ? bars[bars.length - 1].low : '', bars.length ? bars[bars.length - 1].close : '', O.adj].join('|');
+    const last = bars.length ? bars[bars.length - 1] : null;
+    const id = [O.tf, bars.length, bars[0] && bars[0].time, last && last.time,
+      last && last.high, last && last.low, last && last.close, O.adj].join('|');
     if (id !== sig) {
       sig = id;
-      if (O.tf !== picksTf) { picks = null; picksTf = O.tf; if (note) note = ''; const pk = $('hlPicks'); if (pk) pk.textContent = ''; }
       view = compute(bars);
+      // จุดที่ AI เคยเลือกต้องยังชี้ swing จุดเดิม (id อาจเลื่อนเมื่อมี swing ใหม่) — ไม่ตรง = ทิ้ง
+      if (picks) {
+        picks = picks.filter(p => view.levels.some(l => l.id === p.id && l.price === p.price && l.time === p.time));
+        if (!picks.length) { picks = null; note = ''; renderPicks(); }
+      }
       syncStatus();
-    } else if (note) {
-      showStatus(note); // คงข้อความ AI ไว้จนกว่าข้อมูลจะเปลี่ยน
     }
-    if (hooked && !view) syncStatus();
     redraw();
   }
 
@@ -456,7 +473,8 @@
     nokey: 'ยังไม่ได้ตั้งคีย์สำรอง และหน้านี้เรียกเซิร์ฟเวอร์ AI ไม่ได้ — ไม่ได้ยิง request',
     noserver: 'หน้านี้ไม่มีทางเรียกเซิร์ฟเวอร์ AI — ใส่คีย์สำรองในช่องด้านบนถ้าจะใช้ AI',
     noapi: 'เซิร์ฟเวอร์แอปยังไม่รู้จัก AI ของอินดิ้นี้ (Apps Script ยังเก่า — รอ ≤5 นาทีหลังอัปเดต) หรือใส่คีย์สำรอง',
-    nolevels: 'ยังไม่มีจุด swing ให้ AI จัดอันดับ (ต้องมีแท่งปิดอย่างน้อย ' + (SWING_K * 2 + 1) + ' แท่งใน 7 วัน)',
+    nolevels: 'ยังไม่มีจุด H/L ให้ AI เลือก',
+    fewbars: 'แท่งบนกราฟยังไม่พอให้ AI (ต้องมีอย่างน้อย 10 แท่ง)',
     nofetch: 'เบราว์เซอร์นี้เรียก fetch ไม่ได้',
     network: 'ต่อเซิร์ฟเวอร์ AI ของแอปไม่ได้ (เน็ต/หมดเวลา) — ลองใหม่',
     auth: 'รหัสเข้าแอปไม่ถูกต้องหรือหมดอายุ — AI ผ่านเซิร์ฟเวอร์ใช้ไม่ได้ (คีย์สำรองยังใช้ได้)',
@@ -469,28 +487,33 @@
     nopick: 'AI ไม่ได้เลือกจุดใด (หรือเลือก id ที่ไม่มีในรายการ) — ไม่ไฮไลต์อะไร'
   };
   const clock = () => { const d = new Date(Date.now() + 7 * 3600e3); return d.toISOString().slice(11, 16); };
-  const picksText = () => (picks || []).map((p, i) => (i + 1) + '. ' + p.tag + ' ' + p.price.toFixed(2) + ' — ' + p.why).join('\n');
 
   async function doScan() {
     if (busy) return;
     const key = getKey();
-    const serverFn = typeof O.aiCall === 'function' ? (a, payload, ms) => O.aiCall(a, payload, ms) : null;
-    if (!serverFn && !key) { setStatus(AI_ERR.nokey, true); return; } // ไม่มีทางไหนใช้ได้ = ไม่ยิง request
-    if (!view || !view.ready || !view.levels.length) { setStatus(AI_ERR.nolevels, true); return; }
-    busy = true;
-    setStatus(serverFn ? 'AI กำลังจัดอันดับจุด swing ผ่านเซิร์ฟเวอร์…' : 'AI กำลังจัดอันดับด้วยคีย์สำรอง…', true);
+    const serverFn = typeof O.aiCall === 'function' ? (api, payload, ms) => O.aiCall(api, payload, ms) : null;
+    if (!serverFn && !key) { note = AI_ERR.nokey; setStatus(note); return; } // ไม่มีทางไหนใช้ได้ = ไม่ยิง request
+    if (!view || !view.ready || !view.levels.length) { note = AI_ERR.nolevels; setStatus(note); return; }
     const bars = O.chartBars ? O.chartBars() : [];
+    if (bars.length < 10) { note = AI_ERR.fewbars; setStatus(note); return; } // เซิร์ฟเวอร์ต้องการแท่งอย่างน้อย 10
+    busy = true;
+    note = '';
+    setStatus(serverFn ? 'AI กำลังเลือกจุด H/L ผ่านเซิร์ฟเวอร์…' : 'AI กำลังเลือกจุด H/L ด้วยคีย์สำรอง…');
     const res = await aiScanAuto({
       key, serverFn, levels: view.levels, bars, tf: O.tf, last: view.last, atr: view.atr, limit: cfg.limit,
       fetchFn: typeof root.fetch === 'function' ? root.fetch.bind(root) : null
     });
     busy = false;
-    if (!res.ok) { setStatus(res.error === 'server' && res.message ? 'เซิร์ฟเวอร์ AI: ' + res.message : (AI_ERR[res.error] || ('AI ผิดพลาด: ' + (res.message || res.error))), true); return; }
-    picks = res.picks; picksTf = O.tf;
+    if (!res.ok) {
+      note = res.error === 'server' && res.message ? 'เซิร์ฟเวอร์ AI: ' + res.message : (AI_ERR[res.error] || ('AI ผิดพลาด: ' + (res.message || res.error)));
+      setStatus(note);
+      return;
+    }
+    picks = res.picks;
     const via = res.via === 'server' ? 'เซิร์ฟเวอร์' : 'คีย์สำรอง';
-    setStatus('AI เลือก ' + picks.length + ' จาก ' + res.shown + ' จุด (' + via + (res.cached ? ' · ผลเดิม' : '') + ') · ' + clock(), true);
-    const pk = $('hlPicks');
-    if (pk) { pk.style.whiteSpace = 'pre-line'; pk.textContent = picksText(); }
+    note = 'AI ไฮไลต์ ' + picks.length + ' จาก ' + res.shown + ' จุด (' + via + (res.cached ? ' · ผลเดิม' : '') + ') · ' + clock();
+    setStatus(note);
+    renderPicks();
     redraw();
   }
 
@@ -500,14 +523,14 @@
     d.id = 'hlBox'; d.className = 'gsbox';
     d.innerHTML =
       '<div class="row"><button type="button" class="gsb' + (cfg.on ? ' on' : '') + '" data-hl="on" aria-pressed="' + cfg.on + '">' +
-      '<i style="background:#ff9f43"></i>Swing High/Low โครงสร้างตลาด · 1 สัปดาห์</button></div>' +
+      '<i style="background:#ff8a3d"></i>Swing High/Low โครงสร้างตลาด · 1 สัปดาห์</button>' +
+      '<button type="button" class="gsb' + (cfg.tags ? ' on' : '') + '" data-hl="tags" aria-pressed="' + cfg.tags + '">ป้าย HH/HL/LH/LL</button></div>' +
       '<div class="row ps"><label>AI ไฮไลต์ (จุด)<input type="number" min="1" max="5" value="' + cfg.limit + '" data-hl="limit"></label>' +
       '<button type="button" class="gsb" data-hl="scan">AI สแกน (เซิร์ฟเวอร์)</button></div>' +
       '<div class="row ps"><label style="flex:1">คีย์สำรอง (ไม่ต้องใส่ ถ้าเซิร์ฟเวอร์ใช้ได้)<input type="password" data-hl="key" placeholder="sk-… (ทางสำรองเท่านั้น)" autocomplete="off" spellcheck="false" style="width:100%"></label>' +
       '<button type="button" class="gsb" data-hl="keyclear">ล้างคีย์</button></div>' +
-      '<div class="gsinfo">Swing High/Low = pivot ที่ยืนยันแล้ว (แท่งปิด 2 ซ้าย/ขวา) · โครงสร้าง HH/HL/LH/LL เทียบ swing ชนิดเดียวกันก่อนหน้า<br>' +
-      'แสดงเฉพาะ 7 วันย้อนหลังของแท่งล่าสุด (เวลาแท่งจริงของ TF ที่เปิดอยู่) · อินดิ้นี้ไม่มีเส้นเลย — ป้ายที่ชนกันถูกข้าม<br>' +
-      'AI สแกนวิ่งผ่านเซิร์ฟเวอร์แอป (คีย์อยู่ฝั่งเซิร์ฟเวอร์ ไม่ต้องกรอก) · ไฮไลต์เฉพาะจุด ไม่วาดเส้น · AI เลือกได้เฉพาะ id ที่โค้ดคำนวณ (ไม่มีราคาจาก AI)</div>' +
+      '<div class="gsinfo">Swing High/Low = pivot ที่ยืนยันแล้ว 2 แท่งซ้าย/ขวา · ป้าย HH/HL/LH/LL เทียบ swing ชนิดเดียวกันก่อนหน้า · โพทเฉพาะ 7 วันย้อนหลังของแท่งล่าสุด<br>' +
+      'ไม่มีเส้นบนกราฟ — เป็นจุดกับป้ายเท่านั้น · AI สแกนวิ่งผ่านเซิร์ฟเวอร์แอป (คีย์อยู่ฝั่งเซิร์ฟเวอร์) เลือกได้เฉพาะจุดที่โค้ดคำนวณ (ไม่มีราคาจาก AI)</div>' +
       '<div class="gsinfo" id="hlStatus" role="status"></div>' +
       '<div class="gsinfo" id="hlPicks"></div>';
     return d;
@@ -517,10 +540,8 @@
     if (!menu || menu.hidden || $('hlBox')) return;
     const box = section(), anchor = menu.querySelector('.t');
     if (anchor) anchor.after(box); else menu.prepend(box);
-    const st = $('hlStatus');
-    if (st) st.textContent = note || shown || '';
-    const pk = $('hlPicks');
-    if (pk && picks) { pk.style.whiteSpace = 'pre-line'; pk.textContent = picksText(); }
+    syncStatus();
+    renderPicks();
   }
   const menu = $('indMenu');
   if (menu) {
@@ -532,11 +553,13 @@
       if (act === 'on') {
         cfg.on = !cfg.on; save(); $('hlBox') && $('hlBox').remove(); mount();
         sig = ''; refresh();
+      } else if (act === 'tags') {
+        cfg.tags = !cfg.tags; save(); $('hlBox') && $('hlBox').remove(); mount(); redraw();
       } else if (act === 'scan') {
         void doScan();
       } else if (act === 'keyclear') {
         try { localStorage.removeItem(KEY_AI); } catch (err) {}
-        setStatus('ล้างคีย์สำรองแล้ว', true);
+        note = 'ล้างคีย์สำรองแล้ว'; setStatus(note);
       }
     });
     menu.addEventListener('change', e => {
@@ -549,7 +572,8 @@
         const v = String(input.value || '').trim();
         try { if (v) localStorage.setItem(KEY_AI, v); else localStorage.removeItem(KEY_AI); } catch (err) {}
         input.value = '';
-        setStatus(v ? 'บันทึกคีย์สำรองในเครื่องนี้แล้ว' : 'ล้างคีย์สำรองแล้ว', true);
+        note = v ? 'บันทึกคีย์สำรองในเครื่องนี้แล้ว' : 'ล้างคีย์สำรองแล้ว';
+        setStatus(note);
       }
     });
     mount();

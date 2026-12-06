@@ -8,7 +8,7 @@
   if (!O || !O.hooks || !(O.sym === 'gold' || O.sym === 'gcy')) return;
   const $ = id => document.getElementById(id);
   const KEY = 'oi_wbreak' + (O.psfx || '');
-  const cfg = { on: true, show: true, buf: 2, half: 3, tpR: 3, spread: 0.35, maxR: 15, hub: '', hubUrl: 'https://oi-wb-hub.oigoldpro.workers.dev' }; // v0.7: hub = APP_KEY (พิมพ์เองใน localStorage) สำหรับส่งกำแพงให้ EA // v0.6 (V4.9.189): half 1.5→3.0 ยืนยันบน tick จริง 6 ธ.ค. — ต้องทะลุเกิน half+buf=5$ · PF 1.57→1.80, ไม้ชนะ 29%→36%, net/R 28.4→34.6 · v0.4: สเปรด 0.35 ตามจริง · ตัดไม้ entry ห่าง strike > maxR (R ยักษ์จากราคาเปิดนอกกำแพง) // v0.2: on = เก็บสถิติ · show = แสดงเส้นบนกราฟ (ปิดได้โดยยังเก็บสถิติ)
+  const cfg = { on: true, show: true, buf: 2, half: 3, tpR: 3, spread: 0.35, maxR: 15, hub: '', hubLock: false, hubUrl: 'https://oi-wb-hub.oigoldpro.workers.dev' }; // v0.7: hub = APP_KEY (พิมพ์เองใน localStorage) สำหรับส่งกำแพงให้ EA // v0.6 (V4.9.189): half 1.5→3.0 ยืนยันบน tick จริง 6 ธ.ค. — ต้องทะลุเกิน half+buf=5$ · PF 1.57→1.80, ไม้ชนะ 29%→36%, net/R 28.4→34.6 · v0.4: สเปรด 0.35 ตามจริง · ตัดไม้ entry ห่าง strike > maxR (R ยักษ์จากราคาเปิดนอกกำแพง) // v0.2: on = เก็บสถิติ · show = แสดงเส้นบนกราฟ (ปิดได้โดยยังเก็บสถิติ)
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
   const THAI = 7 * 3600, RANGE = 60, HIST_DAYS = 30; // v0.3: 10 → 30 วัน (ครบทุกวันที่มี OI ในชีต ตั้งแต่ 23 ต.ค.)
@@ -185,7 +185,7 @@
     const d = document.createElement('div'); d.id = 'wbBox'; d.className = 'gsbox';
     const show = cfg.show !== false;
     d.innerHTML = `<div class="row"><button class="gsb${show ? ' on' : ''}" data-wb="show"><i style="background:#ff9d5c"></i>🧱 OI Wall Break v0.7</button><span class="gsinfo">${show ? '' : 'ปิดแสดงบนกราฟ · ยังเก็บสถิติ'}</span></div>` +
-      (isOn() ? `<div class="row ps"><span class="gsinfo" style="display:block;line-height:1.55;white-space:normal">${stats()}</span></div><div class="row ps"><button class="gsb" data-wb="reload">↻ โหลดใหม่</button><button class="gsb${cfg.hub ? ' on' : ''}" data-wb="hub">☁️ ${cfg.hub ? 'hub เปิด' : 'ตั้ง hub'}</button><button class="gsb on" data-wb="rec">⏺ บันทึกอยู่</button></div><div class="row ps"><span class="gsinfo">${hubMsg || ''}</span></div>` : `<div class="row ps"><button class="gsb" data-wb="rec">⏺ เริ่มบันทึก</button></div>`);
+      (isOn() ? `<div class="row ps"><span class="gsinfo" style="display:block;line-height:1.55;white-space:normal">${stats()}</span></div><div class="row ps"><button class="gsb" data-wb="reload">↻ โหลดใหม่</button><button class="gsb${cfg.hub ? ' on' : ''}" data-wb="hub">☁️ ${cfg.hub ? 'hub เปิด' : 'ตั้ง hub'}</button><button class="gsb${cfg.hubLock ? ' on' : ''}" data-wb="lock">${cfg.hubLock ? '🔒 ล็อก' : '🔓 ปลด'}</button><button class="gsb on" data-wb="rec">⏺ บันทึกอยู่</button></div><div class="row ps"><span class="gsinfo">${hubMsg || ''}</span></div>` : `<div class="row ps"><button class="gsb" data-wb="rec">⏺ เริ่มบันทึก</button></div>`);
     return d;
   }
   function mount() { const m = $('indMenu'); if (!m || m.hidden || $('wbBox')) return; const anchor = $('sfBox') || m.querySelector('.t'); anchor ? anchor.after(section()) : m.prepend(section()); }
@@ -197,7 +197,16 @@
       if (a.dataset.wb === 'show') cfg.show = cfg.show === false; // สลับการแสดงบนกราฟ (สถิติเดินต่อ)
       else if (a.dataset.wb === 'rec') cfg.on = !isOn();          // สลับการเก็บสถิติจริง
       else if (a.dataset.wb === 'reload') { histAt = 0; }
-      else if (a.dataset.wb === 'hub') { const v = prompt('APP_KEY ของ hub (ปล่อยว่าง = ปิดการส่ง):', cfg.hub || ''); if (v === null) return; cfg.hub = v.trim(); }
+      else if (a.dataset.wb === 'lock') { if (!cfg.hub) { hubMsg = 'ตั้งคีย์ก่อน'; return; } cfg.hubLock = !cfg.hubLock; }
+      else if (a.dataset.wb === 'hub') {
+        if (cfg.hubLock) { // v0.8: ล็อกแล้วต้องพิมพ์คีย์ปัจจุบันยืนยันก่อน (กันกดทับ)
+          const cur = prompt('🔒 คีย์ถูกล็อกอยู่ — พิมพ์คีย์ปัจจุบันเพื่อเปลี่ยน (ปล่อยว่าง = ยกเลิก):', '');
+          if (cur === null || cur.trim() !== cfg.hub) { hubMsg = 'ไม่เปลี่ยน: คีย์ไม่ตรงหรือยกเลิก'; const b0 = $('wbBox'); if (b0) { b0.remove(); mount(); } return; }
+        }
+        const v = prompt('APP_KEY ของ hub (ปล่อยว่าง = ปิดการส่ง):', cfg.hub || '');
+        if (v === null) return;
+        cfg.hub = v.trim();
+      }
       else return;
       save(); O.markDirty(); const b = $('wbBox'); if (b) b.remove(); mount(); run(true);
     });

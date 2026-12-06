@@ -85,17 +85,27 @@
   } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ on, p: pNear, t: tNear, a: aNear })); } catch (e) {} };
 
-  // กรอบจาก 3 แหล่ง ที่เปิดอยู่ (pool = กรอบดิบ ไม่เผื่อ)
-  function srcZones() {
+  // ค่าที่ผู้ใช้ตั้งในเมนูของ VA (ถ้าไม่เคยตั้ง = ค่าเริ่มต้นของโมดูล)
+  function vaOpt() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('oi_sw_va' + (O.psfx || '')) || 'null');
+      if (raw && typeof raw === 'object') return { overlapPct: +raw.ov || 60, minBlocks: +raw.mb || 4 };
+    } catch (e) {}
+    return { overlapPct: 60, minBlocks: 4 };
+  }
+
+  // V4.9.194: คำนวณกรอบเองจากแท่งจริงทุกครั้ง ไม่ต้องพึ่งการเปิดอินดิ้ตัวเก่า (pool = กรอบดิบ ไม่เผื่อ)
+  function srcZones(B) {
     const out = [];
-    const add = (mod, tag) => {
-      if (!mod || !mod.enabled) return;
-      const z = mod.zones || [];
-      for (const q of z) out.push({ t0: q.t0, t1: q.t1, lo: q.lo, hi: q.hi, src: tag });
+    const add = (mod, tag, fn) => {
+      if (!mod) return;
+      let z = [];
+      try { z = fn(mod) || []; } catch (e) { z = []; }
+      for (const q of z) if (q && isFinite(q.t0) && isFinite(q.t1) && isFinite(q.lo) && isFinite(q.hi)) out.push({ t0: q.t0, t1: q.t1, lo: q.lo, hi: q.hi, src: tag });
     };
-    add(root.OISWVa, 'va');
-    add(root.OISqzBox, 'sqz');
-    add(root.OIPoolBox, 'pool');
+    add(root.OISWVa, 'va', m => m.compute(B, vaOpt(), SW.secPerBar));
+    add(root.OISqzBox, 'sqz', m => m.compute(B, SW.atrArr));
+    add(root.OIPoolBox, 'pool', m => m.compute(B));
     return out;
   }
 
@@ -115,7 +125,7 @@
     if (!B || B.length < MIN_BARS) { merged = []; return; }
     const stamp = (O.tf || '') + '|' + B.length + '|' + B[B.length - 1].time + '|' + pNear + '|' + tNear + '|' + aNear;
     if (stamp !== sig || Date.now() - calcAt > 5000) {
-      const zones = srcZones();
+      const zones = srcZones(B);
       sig = stamp; calcAt = Date.now();
       if (!zones.length) { merged = []; }
       else {
@@ -137,7 +147,7 @@
   SW.menu.add({
     id: 'merge',
     title: 'กรอบไซเวย์ (รวม)',
-    info: 'รวมกรอบของ Value Area + Squeeze + Pool ที่เปิดอยู่เป็นกรอบเดียว · กรอบที่ใกล้กันทั้งเวลาและราคา (ไม่เกินระยะที่ตั้ง) ตีรวมกัน · ลูกศรเหลือง (ทรงตัว) ที่ใกล้หรืออยู่ในกรอบถูกรวบเข้าด้วย · pool ใช้กรอบดิบไม่เผื่อ',
+    info: 'คำนวณกรอบของ Value Area + Squeeze + Pool เองจากแท่งจริง (ไม่ต้องเปิดอินดิ้ตัวเก่า) แล้วรวมเป็นกรอบเดียว · กรอบที่ใกล้กันทั้งเวลาและราคา (ไม่เกินระยะที่ตั้ง) ตีรวมกัน · ลูกศรเหลือง (ทรงตัว) ที่ใกล้หรืออยู่ในกรอบถูกรวบเข้าด้วย · pool ใช้กรอบดิบไม่เผื่อ',
     defOn: on,
     extra: '<div class="row ps">' +
       '<label>รวมกรอบ ≤ <input data-swm-p type="number" inputmode="decimal" min="0" max="3" step="0.1" value="' + pNear + '" style="width:56px"> ×ATR</label>' +

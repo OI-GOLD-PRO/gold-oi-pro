@@ -744,7 +744,7 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
   // เวอร์ชันแอป: แก้เล็กเพิ่มเลขท้าย (2 หลัก), เพิ่มฟีเจอร์ใหญ่เพิ่มเลขกลาง
   // V4.9.178: เพิ่ม "ลูกศรแรงเหวี่ยง" (momentum-arrow.js) — ความชัน LR 20 แท่งปิด ÷ ATR14, 5 สถานะ, debounce 2 แท่ง
   // V4.9.179: momentum-arrow ลูกศรล้วน — ถอด marker (วงกลม) ออก วาดลูกศรบน overlay canvas (O.hooks) แทน
-  const APP_VER = '4.9.191'; // V4.9.191 ลบอินดิ้ Swing High/Low ออกตามสั่งเจ้าของ — ถอด script tag + api=ai_hl + ชุดเทสต์ (ไฟล์เดิมคืนได้จาก 33a4c9c) // V4.9.190 Wall Break → hub: ปุ่ม ☁️ ตั้ง APP_KEY แล้วส่งกำแพงของวันขึ้น oi-wb-hub (EA ใช้เลขชุดเดียวกัน) — V4.9.189 Wall Break: half 1.5→3.0 (tester 6 ธ.ค.: 67 ไม้ PF 1.80 vs 68 ไม้ PF 1.57, DD/R 8.8→12.1) — V4.9.188 Swing High/Low: เก็บจุดสุดของสัปดาห์+จุดใหม่สุด, id SH1/SL1 นับจากใหม่สุด — V4.9.187 High/Low เปลี่ยนเป็น Swing High/Low โครงสร้างตลาด · 1 สัปดาห์ (ไม่มีเส้นในอินดิ้, AI ไฮไลต์เฉพาะจุด) // V4.9.186 เซิร์ฟเวอร์ ai_hl แคชผล 120 วิ + แอปไม่ fallback จ่ายเงินซ้ำเมื่อเซิร์ฟเวอร์ตอบปกติ // V4.9.185–184 อินดิ้ High/Low บนกราฟ + AI สแกนผ่านเซิร์ฟเวอร์ (ถอดออกแล้วใน V4.9.191) · V4.9.182 Wall Break v0.4: สเปรด 0.35 + ตัดไม้ R > 15$ (entry ไกลกำแพง) // V4.9.181 Wall Break v0.3 แบ็กเทส 10 → 30 วัน // V4.9.180 Momentum Arrow โชว์บนกราฟเฉพาะลูกศรทรงตัว (→ เหลือง) · V4.9.172 ของเดิม · V4.9.173–177 กรอบไซด์เวย์ (sideways.js เส้นเหลือง) · V4.9.178 กลุ่ม "อินดี้ไซเวย์" ใน ƒx: ไลบรารีกลาง (sideways-lib.js) + 5 วิธีหากรอบเหลือง (Value Area / Squeeze / Pool / Mean-Revert / OI Walls)งยังโหลดไม่ครบ
+  const APP_VER = '4.9.192'; // V4.9.192 อินดิ้ ST Ribbon (ƒx): Supertrend 10/3 เส้นเดียว เขียว=ขึ้น ส้ม=ลง + กรอง ADX (ค่าเริ่ม 20, ปรับได้) จากผล RIBBON-BT v1.0 ที่ V3 Supertrend ดีสุด · V4.9.191 ลบอินดิ้ Swing High/Low ออกตามสั่งเจ้าของ — ถอด script tag + api=ai_hl + ชุดเทสต์ (ไฟล์เดิมคืนได้จาก 33a4c9c) // V4.9.190 Wall Break → hub: ปุ่ม ☁️ ตั้ง APP_KEY แล้วส่งกำแพงของวันขึ้น oi-wb-hub (EA ใช้เลขชุดเดียวกัน) — V4.9.189 Wall Break: half 1.5→3.0 (tester 6 ธ.ค.: 67 ไม้ PF 1.80 vs 68 ไม้ PF 1.57, DD/R 8.8→12.1) — V4.9.188 Swing High/Low: เก็บจุดสุดของสัปดาห์+จุดใหม่สุด, id SH1/SL1 นับจากใหม่สุด — V4.9.187 High/Low เปลี่ยนเป็น Swing High/Low โครงสร้างตลาด · 1 สัปดาห์ (ไม่มีเส้นในอินดิ้, AI ไฮไลต์เฉพาะจุด) // V4.9.186 เซิร์ฟเวอร์ ai_hl แคชผล 120 วิ + แอปไม่ fallback จ่ายเงินซ้ำเมื่อเซิร์ฟเวอร์ตอบปกติ // V4.9.185–184 อินดิ้ High/Low บนกราฟ + AI สแกนผ่านเซิร์ฟเวอร์ (ถอดออกแล้วใน V4.9.191) · V4.9.182 Wall Break v0.4: สเปรด 0.35 + ตัดไม้ R > 15$ (entry ไกลกำแพง) // V4.9.181 Wall Break v0.3 แบ็กเทส 10 → 30 วัน // V4.9.180 Momentum Arrow โชว์บนกราฟเฉพาะลูกศรทรงตัว (→ เหลือง) · V4.9.172 ของเดิม · V4.9.173–177 กรอบไซด์เวย์ (sideways.js เส้นเหลือง) · V4.9.178 กลุ่ม "อินดี้ไซเวย์" ใน ƒx: ไลบรารีกลาง (sideways-lib.js) + 5 วิธีหากรอบเหลือง (Value Area / Squeeze / Pool / Mean-Revert / OI Walls)งยังโหลดไม่ครบ
   { const sv = document.getElementById('spVer'); if (sv) sv.textContent = 'V' + APP_VER; }
   // ตรวจเวอร์ชันเมื่อเปิดแอป กลับจากพื้นหลัง หรือกลับมาออนไลน์
   (() => {
@@ -2409,12 +2409,13 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
     { id: 'env', type: 'env', name: 'Envelope', p: { n: 20, dev: 0.1, method: 'ema' }, col: '#80cbc4' },
     { id: 'bb', type: 'bb', name: 'Bollinger', p: { n: 20, k: 2 }, col: '#90a4ae' },
     { id: 'st', type: 'st', name: 'Supertrend', p: { n: 10, k: 3 }, col: '#26a69a' },
+    { id: 'str', type: 'str', name: 'ST Ribbon', p: { n: 10, k: 3, adx: 20 }, col: '#20ca88' },
     { id: 'rsi', type: 'rsi', name: 'RSI', p: { n: 14, ob: 70, os: 30 }, col: '#ffb74d', osc: true },
     { id: 'macd', type: 'macd', name: 'MACD', p: { f: 12, s: 26, g: 9 }, col: '#4fc3f7', osc: true },
     { id: 'stoch', type: 'stoch', name: 'Stochastic', p: { k: 14, d: 3, sm: 3, ob: 80, os: 20 }, col: '#4dd0e1', osc: true },
     { id: 'atr', type: 'atr', name: 'ATR', p: { n: 14 }, col: '#ce93d8', osc: true },
   ];
-  const PLABEL = { dev: 'Deviation (%)', n: 'คาบ', k: 'ตัวคูณ', ob: 'บน', os: 'ล่าง', f: 'เร็ว', s: 'ช้า', g: 'สัญญาณ', sm: 'smooth' };
+  const PLABEL = { dev: 'Deviation (%)', n: 'คาบ', k: 'ตัวคูณ', ob: 'บน', os: 'ล่าง', f: 'เร็ว', s: 'ช้า', g: 'สัญญาณ', sm: 'smooth', adx: 'ADX ขั้นต่ำ' };
   const PLABEL_STOCH = { k: '%K', d: '%D', sm: 'smooth', ob: 'บน', os: 'ล่าง' };
   let indCfg = {};
   try { indCfg = JSON.parse(localStorage.getItem('oi_ind2' + PSFX) || 'null') || {}; } catch (e) { indCfg = {}; }
@@ -2444,6 +2445,27 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
   }
   function rmaArr(v, n) { const out = []; let r = null; v.forEach((x, i) => { if (i < n - 1) { out.push(null); return; } if (r === null) { r = v.slice(0, n).reduce((a, b) => a + b, 0) / n; } else r = (r * (n - 1) + x) / n; out.push(r); }); return out; }
   function trArr(B) { return B.map((b, i) => i ? Math.max(b.high - b.low, Math.abs(b.high - B[i - 1].close), Math.abs(b.low - B[i - 1].close)) : b.high - b.low); }
+  // ADX(14) แบบ Wilder: +DM/-DM/TR smoothed → DI → DX → ADX
+  function adxArr(B, n) {
+    const out = new Array(B.length).fill(null);
+    const dx = [];
+    let trS = 0, pS = 0, nS = 0, adx = null;
+    for (let i = 1; i < B.length; i++) {
+      const b = B[i], p = B[i - 1];
+      const tr = Math.max(b.high - b.low, Math.abs(b.high - p.close), Math.abs(b.low - p.close));
+      const up = b.high - p.high, dn = p.low - b.low;
+      const pv = up > dn && up > 0 ? up : 0, nv = dn > up && dn > 0 ? dn : 0;
+      if (i <= n) { trS += tr; pS += pv; nS += nv; }
+      else { trS += tr - trS / n; pS += pv - pS / n; nS += nv - nS / n; }
+      if (i < n) continue;
+      const pdi = 100 * pS / (trS || 1), ndi = 100 * nS / (trS || 1);
+      const d = pdi + ndi ? 100 * Math.abs(pdi - ndi) / (pdi + ndi) : 0;
+      dx.push(d);
+      if (adx === null && dx.length >= n) { adx = dx.slice(-n).reduce((a, x) => a + x, 0) / n; out[i] = adx; }
+      else if (adx !== null) { adx = (adx * (n - 1) + d) / n; out[i] = adx; }
+    }
+    return out;
+  }
 
   function rebuildSeries() {
     Object.keys(indSeries).forEach(id => { indSeries[id].forEach(sr => { try { chart.removeSeries(sr); } catch (e) {} }); delete indSeries[id]; });
@@ -2454,6 +2476,7 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
       else if (d.type === 'env') indSeries.env = [add(lineOpt(d.col)), add(lineOpt(d.col, { lineStyle: 2 })), add(lineOpt(d.col))];
       else if (d.type === 'bb') indSeries.bb = [add(lineOpt(d.col, { lineStyle: 2 })), add(lineOpt(d.col)), add(lineOpt(d.col, { lineStyle: 2 }))];
       else if (d.type === 'st') indSeries.st = [add(lineOpt('#26a69a', { lineWidth: 2 })), add(lineOpt('#ef5350', { lineWidth: 2 }))];
+      else if (d.type === 'str') indSeries.str = [add(lineOpt(d.col, { lineWidth: 2 }))];
     });
     const oscs = on.filter(d => d.osc);
     const H = oscs.length <= 1 ? 0.18 : oscs.length === 2 ? 0.16 : 0.13, gapB = 0.05;
@@ -2512,6 +2535,20 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
             up.push(trend === 1 ? fl : null); dn.push(trend === -1 ? fu : null);
           });
           S[0].setData(line(up)); S[1].setData(line(dn));
+        } else if (d.type === 'str') {
+          // V4.9.192: ST Ribbon = Supertrend(10,3) เส้นเดียว · เขียว = ขึ้น ส้ม = ลง · เทา = ADX ต่ำกว่าเกณฑ์ (โซน noise)
+          const atr = rmaArr(trArr(B), p.n), ax = adxArr(B, p.n);
+          const hotAt = idx => ax[idx] !== null && ax[idx] > p.adx;
+          let fu = null, fl = null, trend = 1, pts = [];
+          B.forEach((b, i) => {
+            if (atr[i] === null) { pts.push({ time: T[i] }); return; }
+            const hl2 = (b.high + b.low) / 2, bu = hl2 + p.k * atr[i], bl = hl2 - p.k * atr[i], pc = i ? B[i - 1].close : b.close;
+            fu = (fu === null || bu < fu || pc > fu) ? bu : fu;
+            fl = (fl === null || bl > fl || pc < fl) ? bl : fl;
+            if (trend === 1 && b.close < fl) trend = -1; else if (trend === -1 && b.close > fu) trend = 1;
+            pts.push({ time: T[i], value: trend === 1 ? fl : fu, color: !hotAt(i) ? 'rgba(138,143,152,.5)' : trend === 1 ? '#20ca88' : '#ff7900' });
+          });
+          S[0].setData(pts);
         } else if (d.type === 'rsi') {
           const n = p.n, out = [null]; let ag = 0, al = 0;
           for (let i = 1; i < C.length; i++) {

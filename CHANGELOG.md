@@ -1,3 +1,12 @@
+### V4.9.191 — 2026-12-06 — Aetox
+- **ลบอินดิ้ Swing High/Low (`highlow.js`) ออกตามสั่งเจ้าของ** ("ลบอินดี้นี้ออกมันเพี้ยน") — ถอดแถวของมันออกจากเมนู ƒx ทั้งแถว ไม่ปิดเป็นค่าเริ่มต้น
+- ถอด `<script src="highlow.js?v=409188"></script>` ออกจาก `index.html` (ไม่มี `<script>` หรือโค้ดของอินดิ้นี้เหลือในหน้าเว็บ)
+- ถอด `api=ai_hl` ฝั่ง Apps Script (`scripts/ai_dash.gs`): `'ai_hl'` ออกจาก whitelist ของ `aiWeb_`, บล็อก `if (p.api === 'ai_hl') { … }` (แคช 120 วิ + busy lock), ฟังก์ชัน `aiHL_()` และ `HL_SYSTEM_` ที่ใช้เฉพาะมัน — `ai`, `ai_pa`, `ai_minor`, `siglog` คงเดิม
+- ลบ `scripts/highlow_test.cjs` (ชุดเทสต์ของอินดิ้นี้) — เทสต์อื่นของ repo ไม่ถูกแตะ
+- เวอร์ชัน 4.9.190 → 4.9.191: `APP_VER` ใน `index.html` เท่านั้น (ไม่แตะไฟล์อื่น)
+- ไฟล์เดิมยังอยู่ใน git ที่ `33a4c9c` (V4.9.188) — `git show 33a4c9c:highlow.js` / `git checkout 33a4c9c -- highlow.js` ถ้าจะเรียกกลับ
+- ค่าที่ค้างในเบราว์เซอร์ผู้ใช้ (`localStorage` `oi_hl*`, `oi_hl_key`) ไม่ถูกลบ — ไม่มีโค้ดอ่านมันแล้ว
+
 ### V4.9.188 — 2026-12-06 — Aetox
 - V4.9.187 ที่ขึ้น main ก่อนหน้า (1cfdae0) มี `highlow.js` กับ `scripts/highlow_test.cjs` ไม่ตรงกัน — รันเทสต์จาก HEAD ได้ **27/38** · V4.9.188 คือคู่ที่เขียนใหม่ให้ตรงกันและผ่าน **34/34**
 - `highlow.js` (ไม่มีเส้นบนกราฟเลย — ไม่มี price line/moveTo/lineTo/setLineDash และไม่มี DH/DL/PDH/PDL ในโค้ด): swing = pivot ยืนยันแล้ว k=2 แท่งปิดซ้าย/ขวา · ป้ายโครงสร้างเทียบ swing ชนิดเดียวกันก่อนหน้า → **HH/HL/LH/LL** (ตัวแรก = H/L, high เท่าเดิม = LH, low เท่าเดิม = HL) · เทียบกับ swing ก่อนหน้าทั้งหมดรวมจุดนอกหน้าต่าง

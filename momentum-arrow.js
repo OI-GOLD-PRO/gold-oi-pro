@@ -17,6 +17,8 @@
   'use strict';
   const root = typeof window === 'undefined' ? globalThis : window;
   const LEN = 20, ATRN = 14, CONFIRM = 2, LOOKBACK = 300;
+  // V4.9.196: แท่งใหญ่ห้ามเป็น "ทรงตัว" (ลูกศรเหลือง) — ไส้ ≥ 0.6×ATR หรือ range ≥ 1.5×ATR = แท่งใหญ่
+  const BIG_BODY = 0.6, BIG_RANGE = 1.5;
   // V4.9.179: ค่าคงที่ของการวาดลูกศร (อยู่ระดับโมดูล เพราะ drawArrows ถูกเรียกได้ตอน headless ด้วย)
   const ARROW_FONT = 13, ARROW_DY = 16; // 13px อ่านบนมือถือได้ · ยื่นลง 16px จาก low ของแท่ง
   const MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace';
@@ -81,7 +83,14 @@
         if (cand >= CONFIRM) { confirmed = b; cand = 0; candKey = null; }
       }
       // V4.9.179: เก็บ low ไว้ด้วย — ใช้เป็นพิกัด y ให้ลูกศรอยู่ใต้แท่งจริง (ไม่ลอยทับกลางแท่ง)
-      points.push({ time: B[i].time, close: closes[i], low: B[i].low, value: v, raw: b, state: confirmed });
+      // V4.9.196: แท่งใหญ่ที่เพิ่งปิด → ไม่ให้เป็นทรงตัว (เหลือง) · ทิศตามแท่งนั้น (เขียว/แดงแบบเฉียง)
+      let st = confirmed;
+      if (st === 'flat' && a > 0) {
+        const br = B[i];
+        const body = Math.abs(br.close - br.open), range = br.high - br.low;
+        if ((Number.isFinite(body) && body >= BIG_BODY * a) || range >= BIG_RANGE * a) st = br.close >= br.open ? 'up1' : 'down1';
+      }
+      points.push({ time: B[i].time, close: closes[i], low: B[i].low, value: v, raw: b, state: st });
     }
     if (!points.length) return empty;
     const last = points[points.length - 1];

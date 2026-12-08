@@ -2,6 +2,14 @@
   "source": "Forex Factory + FXStreet (actual)",
   "events": [
     {
+      "date": "2026-12-08T09:30:00-05:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Treasury Sec Bessent Speaks",
+      "forecast": "",
+      "previous": ""
+    },
+    {
       "date": "2026-12-09T14:00:00-05:00",
       "c": "USD",
       "i": "H",
@@ -74,7 +82,7 @@
       "previous": ""
     }
   ],
-  "checked_at": 1796704697,
+  "checked_at": 1796745364,
   "coverage": {
     "from": 1796533200,
     "to": 1797138000,

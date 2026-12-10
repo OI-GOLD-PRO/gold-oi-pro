@@ -15,7 +15,9 @@
       "i": "H",
       "title": "Federal Funds Rate",
       "forecast": "4.25%",
-      "previous": "4.00%"
+      "previous": "4.00%",
+      "actual": "4.25%",
+      "better": null
     },
     {
       "date": "2026-12-09T14:00:00-05:00",
@@ -82,7 +84,7 @@
       "previous": ""
     }
   ],
-  "checked_at": 1796823664,
+  "checked_at": 1796877483,
   "coverage": {
     "from": 1796533200,
     "to": 1797138000,

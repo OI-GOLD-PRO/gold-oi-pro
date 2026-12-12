@@ -123,7 +123,7 @@
       "c": "USD",
       "i": "M",
       "title": "NY Empire State Manufacturing Index",
-      "forecast": "",
+      "forecast": "10.3",
       "previous": "7.8",
       "src": "fxstreet"
     },
@@ -335,7 +335,7 @@
       "src": "fxstreet"
     }
   ],
-  "checked_at": 1797046167,
+  "checked_at": 1797101394,
   "coverage": {
     "from": 1796533200,
     "to": 1797138000,

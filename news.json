@@ -90,9 +90,252 @@
       "title": "FOMC Member Waller Speaks",
       "forecast": "",
       "previous": ""
+    },
+    {
+      "date": "2026-12-14T13:30:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Fed's Musalem speech",
+      "forecast": "",
+      "previous": "",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-15T12:00:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Fed's Bowman speech",
+      "forecast": "",
+      "previous": "",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-15T13:15:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "ADP Employment Change 4-week average",
+      "forecast": "",
+      "previous": "9",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-15T13:30:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "NY Empire State Manufacturing Index",
+      "forecast": "",
+      "previous": "7.8",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-15T13:30:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Producer Price Index (MoM)",
+      "forecast": "-0.1%",
+      "previous": "0.3%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-15T13:30:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Producer Price Index (YoY)",
+      "forecast": "",
+      "previous": "6.5%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-15T13:30:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Producer Price Index ex Food & Energy (MoM)",
+      "forecast": "0.2%",
+      "previous": "0.3%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-15T13:30:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "Producer Price Index ex Food & Energy (YoY)",
+      "forecast": "",
+      "previous": "5%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-15T15:00:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Fed's Bowman speech",
+      "forecast": "",
+      "previous": "",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-15T18:15:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Fed's Williams speech",
+      "forecast": "",
+      "previous": "",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-16T13:30:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "Retail Sales (MoM)",
+      "forecast": "0%",
+      "previous": "0.2%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-16T13:30:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "Retail Sales Control Group",
+      "forecast": "",
+      "previous": "0.6%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-16T13:30:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Retail Sales ex Autos (MoM)",
+      "forecast": "-0.1%",
+      "previous": "0.6%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-16T14:00:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Fed's Bowman speech",
+      "forecast": "",
+      "previous": "",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-16T14:15:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Industrial Production (MoM)",
+      "forecast": "0.1%",
+      "previous": "-0.4%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-16T14:45:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "S&P Global Composite PMI",
+      "forecast": "",
+      "previous": "53.7",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-16T14:45:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "S&P Global Manufacturing PMI",
+      "forecast": "",
+      "previous": "53.8",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-16T14:45:00+00:00",
+      "c": "USD",
+      "i": "H",
+      "title": "S&P Global Services PMI",
+      "forecast": "",
+      "previous": "53.8",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-17T13:30:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Building Permits (MoM)",
+      "forecast": "1.31",
+      "previous": "1.295",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-17T13:30:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Housing Starts (MoM)",
+      "forecast": "1.255",
+      "previous": "1.309",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-17T13:30:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Initial Jobless Claims",
+      "forecast": "190",
+      "previous": "193",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-17T13:30:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Philadelphia Fed Manufacturing Survey",
+      "forecast": "",
+      "previous": "6.3",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-17T15:00:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Pending Home Sales (MoM)",
+      "forecast": "",
+      "previous": "-4.7%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-18T15:00:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Michigan Consumer Expectations Index",
+      "forecast": "",
+      "previous": "58.8",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-18T15:00:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Michigan Consumer Sentiment Index",
+      "forecast": "55.7",
+      "previous": "55.7",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-18T15:00:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "UoM 1-year Consumer Inflation Expectations",
+      "forecast": "",
+      "previous": "3.5%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-18T15:00:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "UoM 5-year Consumer Inflation Expectation",
+      "forecast": "3.2%",
+      "previous": "3.2%",
+      "src": "fxstreet"
     }
   ],
-  "checked_at": 1796984282,
+  "checked_at": 1797046167,
   "coverage": {
     "from": 1796533200,
     "to": 1797138000,

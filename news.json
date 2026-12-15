@@ -14,7 +14,7 @@
       "c": "USD",
       "i": "H",
       "title": "PPI m/m",
-      "forecast": "-0.2%",
+      "forecast": "-0.1%",
       "previous": "0.3%"
     },
     {
@@ -38,7 +38,7 @@
       "c": "USD",
       "i": "M",
       "title": "Philly Fed Manufacturing Index",
-      "forecast": "11.8",
+      "forecast": "12.3",
       "previous": "6.3"
     },
     {
@@ -58,7 +58,7 @@
       "previous": "3.5%"
     }
   ],
-  "checked_at": 1797245331,
+  "checked_at": 1797321764,
   "coverage": {
     "from": 1797138000,
     "to": 1797742800,

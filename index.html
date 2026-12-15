@@ -744,7 +744,7 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
   // เวอร์ชันแอป: แก้เล็กเพิ่มเลขท้าย (2 หลัก), เพิ่มฟีเจอร์ใหญ่เพิ่มเลขกลาง
   // V4.9.178: เพิ่ม "ลูกศรแรงเหวี่ยง" (momentum-arrow.js) — ความชัน LR 20 แท่งปิด ÷ ATR14, 5 สถานะ, debounce 2 แท่ง
   // V4.9.179: momentum-arrow ลูกศรล้วน — ถอด marker (วงกลม) ออก วาดลูกศรบน overlay canvas (O.hooks) แทน
-  const APP_VER = '4.9.197'; // V4.9.197 Wall Break: ปุ่ม 🔒 ล็อกคีย์ hub — ล็อกแล้วต้องพิมพ์คีย์ปัจจุบันก่อนเปลี่ยน (กันกดทับ) — V4.9.196 ลูกศรเหลือง ( Momentum Arrow): แท่งใหญ่ (ไส้ ≥0.6×ATR หรือ range ≥1.5×ATR) ไม่เป็น "ทรงตัว" อีก · V4.9.195 sw-merge.js?v=2 (bump cache-bust ให้โหลดโค้ดคำนวณเองของ 4.9.194 จริง) · V4.9.194 กรอบไซเวย์ (รวม) คำนวณ VA/Squeeze/Pool เองจากแท่งจริง ไม่ต้องเปิดอินดิ้ตัวเก่า · V4.9.193 กลุ่มอินดี้ไซเวย์: "กรอบไซเวย์ (รวม)" (sw-merge.js) รวมกรอบ Value Area + Squeeze + Pool ที่ใกล้กันเป็นกรอบเดียว + รวบลูกศรเหลืองที่ใกล้/ในกรอบ · 4.9.192 อินดิ้ ST Ribbon (ƒx): Supertrend 10/3 เส้นเดียว เขียว=ขึ้น ส้ม=ลง + กรอง ADX (ค่าเริ่ม 20, ปรับได้) จากผล RIBBON-BT v1.0 ที่ V3 Supertrend ดีสุด · V4.9.191 ลบอินดิ้ Swing High/Low ออกตามสั่งเจ้าของ — ถอด script tag + api=ai_hl + ชุดเทสต์ (ไฟล์เดิมคืนได้จาก 33a4c9c) // V4.9.190 Wall Break → hub: ปุ่ม ☁️ ตั้ง APP_KEY แล้วส่งกำแพงของวันขึ้น oi-wb-hub (EA ใช้เลขชุดเดียวกัน) — V4.9.189 Wall Break: half 1.5→3.0 (tester 6 ธ.ค.: 67 ไม้ PF 1.80 vs 68 ไม้ PF 1.57, DD/R 8.8→12.1) — V4.9.188 Swing High/Low: เก็บจุดสุดของสัปดาห์+จุดใหม่สุด, id SH1/SL1 นับจากใหม่สุด — V4.9.187 High/Low เปลี่ยนเป็น Swing High/Low โครงสร้างตลาด · 1 สัปดาห์ (ไม่มีเส้นในอินดิ้, AI ไฮไลต์เฉพาะจุด) // V4.9.186 เซิร์ฟเวอร์ ai_hl แคชผล 120 วิ + แอปไม่ fallback จ่ายเงินซ้ำเมื่อเซิร์ฟเวอร์ตอบปกติ // V4.9.185–184 อินดิ้ High/Low บนกราฟ + AI สแกนผ่านเซิร์ฟเวอร์ (ถอดออกแล้วใน V4.9.191) · V4.9.182 Wall Break v0.4: สเปรด 0.35 + ตัดไม้ R > 15$ (entry ไกลกำแพง) // V4.9.181 Wall Break v0.3 แบ็กเทส 10 → 30 วัน // V4.9.180 Momentum Arrow โชว์บนกราฟเฉพาะลูกศรทรงตัว (→ เหลือง) · V4.9.172 ของเดิม · V4.9.173–177 กรอบไซด์เวย์ (sideways.js เส้นเหลือง) · V4.9.178 กลุ่ม "อินดี้ไซเวย์" ใน ƒx: ไลบรารีกลาง (sideways-lib.js) + 5 วิธีหากรอบเหลือง (Value Area / Squeeze / Pool / Mean-Revert / OI Walls)งยังโหลดไม่ครบ
+  const APP_VER = '4.9.198'; // V4.9.198 เอาเส้นประออกจากกราฟ: ลบเส้นประเหลือง (Vol วันนี้ 5 อันดับ) + เส้นประเขียว/แดง (OI 5 อันดับต่อฝั่ง) — คงโซนกำแพง/เส้นทึบ 1–3/แท่ง OI·Vol/เลข/Max Pain/gmf เดิม, กระดิ่งยังเตือนโซน Vol Top5 เหมือนเดิม · V4.9.197 Wall Break: ปุ่ม 🔒 ล็อกคีย์ hub — ล็อกแล้วต้องพิมพ์คีย์ปัจจุบันก่อนเปลี่ยน (กันกดทับ) — V4.9.196 ลูกศรเหลือง ( Momentum Arrow): แท่งใหญ่ (ไส้ ≥0.6×ATR หรือ range ≥1.5×ATR) ไม่เป็น "ทรงตัว" อีก · V4.9.195 sw-merge.js?v=2 (bump cache-bust ให้โหลดโค้ดคำนวณเองของ 4.9.194 จริง) · V4.9.194 กรอบไซเวย์ (รวม) คำนวณ VA/Squeeze/Pool เองจากแท่งจริง ไม่ต้องเปิดอินดิ้ตัวเก่า · V4.9.193 กลุ่มอินดี้ไซเวย์: "กรอบไซเวย์ (รวม)" (sw-merge.js) รวมกรอบ Value Area + Squeeze + Pool ที่ใกล้กันเป็นกรอบเดียว + รวบลูกศรเหลืองที่ใกล้/ในกรอบ · 4.9.192 อินดิ้ ST Ribbon (ƒx): Supertrend 10/3 เส้นเดียว เขียว=ขึ้น ส้ม=ลง + กรอง ADX (ค่าเริ่ม 20, ปรับได้) จากผล RIBBON-BT v1.0 ที่ V3 Supertrend ดีสุด · V4.9.191 ลบอินดิ้ Swing High/Low ออกตามสั่งเจ้าของ — ถอด script tag + api=ai_hl + ชุดเทสต์ (ไฟล์เดิมคืนได้จาก 33a4c9c) // V4.9.190 Wall Break → hub: ปุ่ม ☁️ ตั้ง APP_KEY แล้วส่งกำแพงของวันขึ้น oi-wb-hub (EA ใช้เลขชุดเดียวกัน) — V4.9.189 Wall Break: half 1.5→3.0 (tester 6 ธ.ค.: 67 ไม้ PF 1.80 vs 68 ไม้ PF 1.57, DD/R 8.8→12.1) — V4.9.188 Swing High/Low: เก็บจุดสุดของสัปดาห์+จุดใหม่สุด, id SH1/SL1 นับจากใหม่สุด — V4.9.187 High/Low เปลี่ยนเป็น Swing High/Low โครงสร้างตลาด · 1 สัปดาห์ (ไม่มีเส้นในอินดิ้, AI ไฮไลต์เฉพาะจุด) // V4.9.186 เซิร์ฟเวอร์ ai_hl แคชผล 120 วิ + แอปไม่ fallback จ่ายเงินซ้ำเมื่อเซิร์ฟเวอร์ตอบปกติ // V4.9.185–184 อินดิ้ High/Low บนกราฟ + AI สแกนผ่านเซิร์ฟเวอร์ (ถอดออกแล้วใน V4.9.191) · V4.9.182 Wall Break v0.4: สเปรด 0.35 + ตัดไม้ R > 15$ (entry ไกลกำแพง) // V4.9.181 Wall Break v0.3 แบ็กเทส 10 → 30 วัน // V4.9.180 Momentum Arrow โชว์บนกราฟเฉพาะลูกศรทรงตัว (→ เหลือง) · V4.9.172 ของเดิม · V4.9.173–177 กรอบไซด์เวย์ (sideways.js เส้นเหลือง) · V4.9.178 กลุ่ม "อินดี้ไซเวย์" ใน ƒx: ไลบรารีกลาง (sideways-lib.js) + 5 วิธีหากรอบเหลือง (Value Area / Squeeze / Pool / Mean-Revert / OI Walls)งยังโหลดไม่ครบ
   { const sv = document.getElementById('spVer'); if (sv) sv.textContent = 'V' + APP_VER; }
   // ตรวจเวอร์ชันเมื่อเปิดแอป กลับจากพื้นหลัง หรือกลับมาออนไลน์
   (() => {
@@ -1175,7 +1175,6 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
     const thick = Math.max(2, Math.min(6, gap / 2 - 1));
     const putC = C('--put'), callC = C('--call');
     const volMax = Math.min(plotW * 0.14, 60);
-    const volC = C('--gold');
     ctx.font = `10px ${C('--mono')}`;
     const padL = Math.ceil(ctx.measureText('00000').width) + 8; // ที่ว่างซ้ายสำหรับเลข strike (ราคาฟิวเจอร์)
 
@@ -1187,16 +1186,7 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
       // เส้นระดับจาง ๆ ทุก strike
       const yy = Math.round(y) + .5, mid = plotW / 2;
       const hline = (x0, x1) => { ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x1, yy); ctx.stroke(); };
-      // เส้นประเฉพาะ OI มากสุด 5 อันดับของแต่ละฝั่ง
-      const in5C = oi.top5C.includes(r.strike), in5P = oi.top5P.includes(r.strike);
       const top3 = SC.note === 'GC' && (((oi.rankC.get(r.strike) || 99) <= 3 && r.c > 0) || ((oi.rankP.get(r.strike) || 99) <= 3 && r.p > 0)); // V4.9.91: อันดับ 1–3 ฝั่งใดฝั่งหนึ่ง = เส้นที่แบ็กเทสแล้ว
-      const dimRank = SC.note === 'GC' && !top3;
-      if (in5C || in5P) {
-        ctx.globalAlpha = dimRank ? 0.3 : 0.75;
-        ctx.strokeStyle = (in5C && (!in5P || r.c >= r.p)) ? callC : putC;
-        ctx.lineWidth = 1;
-        ctx.setLineDash([4, 3]); hline(0, plotW); ctx.setLineDash([]);
-      }
       // กำแพง OI 10 อันดับต่อฝั่ง (Call เขียว / Put แดง): อันดับ 1-5 โซนเต็ม + เส้นทึบ, อันดับ 6-10 โซนครึ่งความกว้าง (ไม่มีเส้นทึบ)
       const rC = r.c > 0 ? (oi.rankC.get(r.strike) || 0) : 0, rP = r.p > 0 ? (oi.rankP.get(r.strike) || 0) : 0;
       if (rC || rP) {
@@ -1214,14 +1204,6 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
         }
         if (SC.note === 'GC' ? top3 : rk <= 5) { ctx.globalAlpha = .95 - .28 * rankT; ctx.lineWidth = 2; ctx.strokeStyle = wallC; hline(0, plotW); }
 
-      }
-      // Volume วันนี้ 5 อันดับ: เส้นประสีเหลืองเต็มความกว้างกราฟ
-      if (oi.topV && oi.topV.includes(r.strike)) {
-        ctx.save();
-        ctx.globalAlpha = 0.95; ctx.lineWidth = 2; ctx.strokeStyle = volC;
-        ctx.setLineDash([6, 4]);
-        hline(0, plotW);
-        ctx.restore();
       }
       // แท่ง Call (บนเส้น) และ Put (ใต้เส้น) ยื่นจากขอบขวา
       ctx.globalAlpha = 0.9;

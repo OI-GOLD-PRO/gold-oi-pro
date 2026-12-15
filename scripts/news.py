@@ -38,8 +38,13 @@ else:
         k = (e['date'], e['title'])
         if k in seen: continue
         seen.add(k)
-        ff_events.append({'date': e['date'], 'c': 'USD', 'i': 'H' if e['impact'] == 'High' else 'M',
-                          'title': e['title'], 'forecast': e.get('forecast', ''), 'previous': e.get('previous', '')})
+        ev = {'date': e['date'], 'c': 'USD', 'i': 'H' if e['impact'] == 'High' else 'M',
+              'title': e['title'], 'forecast': e.get('forecast', ''), 'previous': e.get('previous', '')}
+        # FF ส่ง actual มาใน feed เองหลังข่าวออกไม่นาน — เก็บทันที ไม่ต้องรอจับคู่ FXStreet
+        act = (e.get('actual') or '').strip()
+        if act:
+            ev['actual'] = act
+        ff_events.append(ev)
     # เก็บผลที่เคยได้ไว้ ถ้ารอบนี้ FXStreet ล่ม
     oldmap = {(o['date'], o['title']): o for o in old}
     for e in ff_events:
@@ -156,7 +161,7 @@ for e in ff_events:
         s = 1.0 if nb == base else difflib.SequenceMatcher(None, nb, base).ratio()
         if per == xper: s += 0.05
         if s > bs: best, bs = x, s
-    if best and bs >= 0.72:
+    if best and bs >= 0.72 and not e.get('actual'):
         e['actual'] = fmt(best['actual'], e.get('previous') or e.get('forecast'))
         e['better'] = best.get('isBetterThanExpected')
         hit += 1

@@ -744,7 +744,7 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
   // เวอร์ชันแอป: แก้เล็กเพิ่มเลขท้าย (2 หลัก), เพิ่มฟีเจอร์ใหญ่เพิ่มเลขกลาง
   // V4.9.178: เพิ่ม "ลูกศรแรงเหวี่ยง" (momentum-arrow.js) — ความชัน LR 20 แท่งปิด ÷ ATR14, 5 สถานะ, debounce 2 แท่ง
   // V4.9.179: momentum-arrow ลูกศรล้วน — ถอด marker (วงกลม) ออก วาดลูกศรบน overlay canvas (O.hooks) แทน
-  const APP_VER = '4.9.200'; // V4.9.200 ลบเลข strike (ราคาฟิวเจอร์) แถบซ้าย (สั่งโดยเจ้าของ) — แท่ง Vol เริ่มที่ขอบกราฟแทน · V4.9.199 ลบเลข V Call/Put ใต้เลข strike (เหลือแต่แท่ง Vol แถบซ้าย) · V4.9.198 เอาเส้นประออกจากกราฟ: ลบเส้นประเหลือง (Vol วันนี้ 5 อันดับ) + เส้นประเขียว/แดง (OI 5 อันดับต่อฝั่ง) — คงโซนกำแพง/เส้นทึบ 1–3/แท่ง OI·Vol/เลข/Max Pain/gmf เดิม, กระดิ่งยังเตือนโซน Vol Top5 เหมือนเดิม · V4.9.197 Wall Break: ปุ่ม 🔒 ล็อกคีย์ hub — ล็อกแล้วต้องพิมพ์คีย์ปัจจุบันก่อนเปลี่ยน (กันกดทับ) — V4.9.196 ลูกศรเหลือง ( Momentum Arrow): แท่งใหญ่ (ไส้ ≥0.6×ATR หรือ range ≥1.5×ATR) ไม่เป็น "ทรงตัว" อีก · V4.9.195 sw-merge.js?v=2 (bump cache-bust ให้โหลดโค้ดคำนวณเองของ 4.9.194 จริง) · V4.9.194 กรอบไซเวย์ (รวม) คำนวณ VA/Squeeze/Pool เองจากแท่งจริง ไม่ต้องเปิดอินดิ้ตัวเก่า · V4.9.193 กลุ่มอินดี้ไซเวย์: "กรอบไซเวย์ (รวม)" (sw-merge.js) รวมกรอบ Value Area + Squeeze + Pool ที่ใกล้กันเป็นกรอบเดียว + รวบลูกศรเหลืองที่ใกล้/ในกรอบ · 4.9.192 อินดิ้ ST Ribbon (ƒx): Supertrend 10/3 เส้นเดียว เขียว=ขึ้น ส้ม=ลง + กรอง ADX (ค่าเริ่ม 20, ปรับได้) จากผล RIBBON-BT v1.0 ที่ V3 Supertrend ดีสุด · V4.9.191 ลบอินดิ้ Swing High/Low ออกตามสั่งเจ้าของ — ถอด script tag + api=ai_hl + ชุดเทสต์ (ไฟล์เดิมคืนได้จาก 33a4c9c) // V4.9.190 Wall Break → hub: ปุ่ม ☁️ ตั้ง APP_KEY แล้วส่งกำแพงของวันขึ้น oi-wb-hub (EA ใช้เลขชุดเดียวกัน) — V4.9.189 Wall Break: half 1.5→3.0 (tester 6 ธ.ค.: 67 ไม้ PF 1.80 vs 68 ไม้ PF 1.57, DD/R 8.8→12.1) — V4.9.188 Swing High/Low: เก็บจุดสุดของสัปดาห์+จุดใหม่สุด, id SH1/SL1 นับจากใหม่สุด — V4.9.187 High/Low เปลี่ยนเป็น Swing High/Low โครงสร้างตลาด · 1 สัปดาห์ (ไม่มีเส้นในอินดิ้, AI ไฮไลต์เฉพาะจุด) // V4.9.186 เซิร์ฟเวอร์ ai_hl แคชผล 120 วิ + แอปไม่ fallback จ่ายเงินซ้ำเมื่อเซิร์ฟเวอร์ตอบปกติ // V4.9.185–184 อินดิ้ High/Low บนกราฟ + AI สแกนผ่านเซิร์ฟเวอร์ (ถอดออกแล้วใน V4.9.191) · V4.9.182 Wall Break v0.4: สเปรด 0.35 + ตัดไม้ R > 15$ (entry ไกลกำแพง) // V4.9.181 Wall Break v0.3 แบ็กเทส 10 → 30 วัน // V4.9.180 Momentum Arrow โชว์บนกราฟเฉพาะลูกศรทรงตัว (→ เหลือง) · V4.9.172 ของเดิม · V4.9.173–177 กรอบไซด์เวย์ (sideways.js เส้นเหลือง) · V4.9.178 กลุ่ม "อินดี้ไซเวย์" ใน ƒx: ไลบรารีกลาง (sideways-lib.js) + 5 วิธีหากรอบเหลือง (Value Area / Squeeze / Pool / Mean-Revert / OI Walls)งยังโหลดไม่ครบ
+  const APP_VER = '4.9.201'; // V4.9.201 ข่าว: ผลขึ้นทันทีที่ข่าวออก — แอปดึงผลสดจาก Worker oi-gold-news (feed FF ตรง) โพลทุก 1 นาทีในกรอบ 2 ชม.หลังข่าว + news.py อ่าน actual จาก FF โดยตรง + bust แคชทุกครั้ง (?t=Date.now()) · V4.9.200 ลบเลข strike (ราคาฟิวเจอร์) แถบซ้าย (สั่งโดยเจ้าของ) — แท่ง Vol เริ่มที่ขอบกราฟแทน · V4.9.199 ลบเลข V Call/Put ใต้เลข strike (เหลือแต่แท่ง Vol แถบซ้าย) · V4.9.198 เอาเส้นประออกจากกราฟ: ลบเส้นประเหลือง (Vol วันนี้ 5 อันดับ) + เส้นประเขียว/แดง (OI 5 อันดับต่อฝั่ง) — คงโซนกำแพง/เส้นทึบ 1–3/แท่ง OI·Vol/เลข/Max Pain/gmf เดิม, กระดิ่งยังเตือนโซน Vol Top5 เหมือนเดิม · V4.9.197 Wall Break: ปุ่ม 🔒 ล็อกคีย์ hub — ล็อกแล้วต้องพิมพ์คีย์ปัจจุบันก่อนเปลี่ยน (กันกดทับ) — V4.9.196 ลูกศรเหลือง ( Momentum Arrow): แท่งใหญ่ (ไส้ ≥0.6×ATR หรือ range ≥1.5×ATR) ไม่เป็น "ทรงตัว" อีก · V4.9.195 sw-merge.js?v=2 (bump cache-bust ให้โหลดโค้ดคำนวณเองของ 4.9.194 จริง) · V4.9.194 กรอบไซเวย์ (รวม) คำนวณ VA/Squeeze/Pool เองจากแท่งจริง ไม่ต้องเปิดอินดิ้ตัวเก่า · V4.9.193 กลุ่มอินดี้ไซเวย์: "กรอบไซเวย์ (รวม)" (sw-merge.js) รวมกรอบ Value Area + Squeeze + Pool ที่ใกล้กันเป็นกรอบเดียว + รวบลูกศรเหลืองที่ใกล้/ในกรอบ · 4.9.192 อินดิ้ ST Ribbon (ƒx): Supertrend 10/3 เส้นเดียว เขียว=ขึ้น ส้ม=ลง + กรอง ADX (ค่าเริ่ม 20, ปรับได้) จากผล RIBBON-BT v1.0 ที่ V3 Supertrend ดีสุด · V4.9.191 ลบอินดิ้ Swing High/Low ออกตามสั่งเจ้าของ — ถอด script tag + api=ai_hl + ชุดเทสต์ (ไฟล์เดิมคืนได้จาก 33a4c9c) // V4.9.190 Wall Break → hub: ปุ่ม ☁️ ตั้ง APP_KEY แล้วส่งกำแพงของวันขึ้น oi-wb-hub (EA ใช้เลขชุดเดียวกัน) — V4.9.189 Wall Break: half 1.5→3.0 (tester 6 ธ.ค.: 67 ไม้ PF 1.80 vs 68 ไม้ PF 1.57, DD/R 8.8→12.1) — V4.9.188 Swing High/Low: เก็บจุดสุดของสัปดาห์+จุดใหม่สุด, id SH1/SL1 นับจากใหม่สุด — V4.9.187 High/Low เปลี่ยนเป็น Swing High/Low โครงสร้างตลาด · 1 สัปดาห์ (ไม่มีเส้นในอินดิ้, AI ไฮไลต์เฉพาะจุด) // V4.9.186 เซิร์ฟเวอร์ ai_hl แคชผล 120 วิ + แอปไม่ fallback จ่ายเงินซ้ำเมื่อเซิร์ฟเวอร์ตอบปกติ // V4.9.185–184 อินดิ้ High/Low บนกราฟ + AI สแกนผ่านเซิร์ฟเวอร์ (ถอดออกแล้วใน V4.9.191) · V4.9.182 Wall Break v0.4: สเปรด 0.35 + ตัดไม้ R > 15$ (entry ไกลกำแพง) // V4.9.181 Wall Break v0.3 แบ็กเทส 10 → 30 วัน // V4.9.180 Momentum Arrow โชว์บนกราฟเฉพาะลูกศรทรงตัว (→ เหลือง) · V4.9.172 ของเดิม · V4.9.173–177 กรอบไซด์เวย์ (sideways.js เส้นเหลือง) · V4.9.178 กลุ่ม "อินดี้ไซเวย์" ใน ƒx: ไลบรารีกลาง (sideways-lib.js) + 5 วิธีหากรอบเหลือง (Value Area / Squeeze / Pool / Mean-Revert / OI Walls)งยังโหลดไม่ครบ
   { const sv = document.getElementById('spVer'); if (sv) sv.textContent = 'V' + APP_VER; }
   // ตรวจเวอร์ชันเมื่อเปิดแอป กลับจากพื้นหลัง หรือกลับมาออนไลน์
   (() => {
@@ -1289,28 +1289,39 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
   }
 
   // ---------- ข่าวแดง (High impact) จาก Forex Factory ----------
-  // GitHub Actions ดึงปฏิทินทุกชั่วโมงเก็บเป็น news.json ในรีโป แอปอ่านไฟล์นั้น
+  // GitHub Actions (news.yml) ดึงปฏิทิน + ผลจริงทุก 5 นาที เก็บเป็น news.json ในรีโป แอปอ่านไฟล์นั้น (โพลทุก 2 นาทีในกรอบ 2 ชม.หลังข่าวที่ยังไม่มีผล)
   // ที่อยู่ไฟล์ news.json: อ่านชื่อบัญชี/รีโปจากลิงก์ของหน้าเว็บเอง (เปลี่ยนชื่อรีโปภายหลังก็ยังใช้ได้)
   const GH_OWNER = /\.github\.io$/.test(location.hostname) ? location.hostname.split('.')[0] : 'OI-GOLD-PRO';
   const GH_REPO = (/\.github\.io$/.test(location.hostname) && location.pathname.split('/')[1]) || 'oi-gold';
   const GC_WORKER = 'https://gc-yahoo.oigoldpro.workers.dev'; // Cloudflare Worker ดึง Yahoo GC=F สด (ล่าช้าเฉพาะที่ Yahoo ช้า ~10 น.)
   const NEWS_URL = `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/news.json`;
-  // หมายเหตุ: raw.githubusercontent แคชไฟล์ราว 5 นาที
+  const NEWS_LIVE = 'https://oi-gold-news.oigoldpro.workers.dev/'; // Worker: feed ของ FF พร้อม actual แบบสด (มี CORS) แคช 45 วิ
+  // ?t=Date.now() ทุกครั้ง เพื่อข้ามแคช CDN ของ raw.githubusercontent (~5 นาที)
   let news = [];
   async function loadNews() {
     try {
-      let r = await fetch(NEWS_URL + '?t=' + Math.floor(Date.now() / 300000), { cache: 'no-store' }).catch(() => null);
-      if (!r || !r.ok) r = await fetch('news.json?t=' + Math.floor(Date.now() / 300000), { cache: 'no-store' });
+      let r = await fetch(NEWS_URL + '?t=' + Date.now(), { cache: 'no-store' }).catch(() => null);
+      if (!r || !r.ok) r = await fetch('news.json?t=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) return;
       const j = await r.json();
       news = (j.events || []).filter(e => e.c === 'USD').map(e => ({ ...e, i: e.i || 'H', ms: Date.parse(e.date) })).filter(e => isFinite(e.ms)).sort((a, b) => a.ms - b.ms);
+      // ผลสดจาก Worker (feed FF ตรง): อัปเดต actual ทันทีที่ FF ใส่ผล ไม่ต้องรอสายพาน Actions
+      try {
+        const rw = await fetch(NEWS_LIVE + '?t=' + Date.now(), { cache: 'no-store' }).catch(() => null);
+        if (rw && rw.ok) {
+          const wm = new Map(((await rw.json()).events || []).map(w => [w.date + '|' + w.title, w]));
+          let upd = 0;
+          news.forEach(e => { const w = wm.get(e.date + '|' + e.title); if (w && w.actual && e.actual !== w.actual) { e.actual = w.actual; upd++; } });
+          if (upd) console.log('[news] live actual updated', upd);
+        }
+      } catch (e2) {}
       dirty = true; paintNextNews(); paintSiren(); refreshBoard();
     } catch (e) {}
   }
-  // ช่วงหลังข่าวออก (ภายใน 2 ชม.) ที่ยังไม่มีผล: ดึงใหม่ทุก 2 นาที, ปกติทุก 10 นาที
+  // ช่วงหลังข่าวออก (ภายใน 2 ชม.) ที่ยังไม่มีผล: ดึงใหม่ทุก 1 นาที (ผลสดจาก Worker), ปกติทุก 10 นาที
   function newsPollMs() {
     const now = Date.now();
-    return news.some(e => e.ms <= now && now - e.ms < 2 * 3600e3 && !e.actual && (e.forecast || e.previous)) ? 120000 : 600000;
+    return news.some(e => e.ms <= now && now - e.ms < 2 * 3600e3 && !e.actual && (e.forecast || e.previous)) ? 60000 : 600000;
   }
   function scheduleNews() { setTimeout(() => { if (document.visibilityState === 'visible') loadNews(); scheduleNews(); }, newsPollMs()); }
   // แปลงเวลาข่าวเป็นตำแหน่ง x บนกราฟ (รองรับข่าวในอนาคตที่ยังไม่มีแท่ง)

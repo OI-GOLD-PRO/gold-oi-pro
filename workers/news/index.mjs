@@ -2,7 +2,7 @@
 // GET / → ประกอบข่าว USD High/Medium สด: ปฏิทินจาก feed ของ Forex Factory
 // แล้วอัด actual จาก FXStreet (แหล่งใส่ผลเร็วกว่า FF) ด้วยตรรกะจับคู่ชุดเดียวกับ scripts/news.py
 // ทน 429: เก็บชุดดีล่าสุดไว้เสมอ แคช 60 วิ โดนปฏิเสธถอยหลัง 90 วิ cron วอร์มทุก 2 นาที
-const FEEDS = ['thisweek', 'nextweek'];
+const NEWS_JSON = 'https://raw.githubusercontent.com/OI-GOLD-PRO/gold-oi-pro/main/news.json';
 let lastGood = null;   // body ชุดที่ดึงได้ล่าสุด
 let lastGoodAt = 0;    // เวลา(ms) ที่ได้ชุดดี
 let retryAt = 0;       // ถ้าโดน 429/ล้ม ห้ามยิงต้นทางก่อนเวลานี้
@@ -94,30 +94,18 @@ function mergeActuals(events, fxRows) {
 
 // ---------- ดึงข้อมูล ----------
 async function refresh(now) {
-  const events = [];
-  const seen = new Set();
   const feeds = {};
-  await Promise.all(FEEDS.map(async wk => {
-    try {
-      const r = await fetch(`https://nfs.faireconomy.media/ff_calendar_${wk}.json`,
-        { headers: { 'User-Agent': 'Mozilla/5.0 (oi-gold-news worker)' }, cf: { cacheTtl: 60 } });
-      if (!r.ok) { feeds[wk] = 'HTTP ' + r.status; return; }
-      const rows = await r.json();
-      if (!Array.isArray(rows)) { feeds[wk] = 'not a list'; return; }
-      feeds[wk] = 'ok ' + rows.length;
-      for (const e of rows) {
-        if (e.country !== 'USD' || (e.impact !== 'High' && e.impact !== 'Medium')) continue;
-        const k = e.date + '|' + e.title;
-        if (seen.has(k)) continue;
-        seen.add(k);
-        const ev = { date: e.date, c: 'USD', i: e.impact === 'High' ? 'H' : 'M',
-                     title: e.title, forecast: e.forecast || '', previous: e.previous || '' };
-        const act = (e.actual || '').trim();
-        if (act) ev.actual = act;
-        events.push(ev);
-      }
-    } catch (err) { feeds[wk] = 'err ' + (err && err.message || err); }
-  }));
+  let events = [];
+  // รายการข่าว: จาก news.json ของ repo เอง (Actions อัปเดตทุก 5 นาที) — เสถียร ไม่ต้องแตะ FF
+  try {
+    const r = await fetch(NEWS_JSON + '?t=' + now, { cf: { cacheTtl: 60 } });
+    if (!r.ok) { feeds.news = 'HTTP ' + r.status; }
+    else {
+      const j = await r.json();
+      events = (j.events || []).slice();
+      feeds.news = 'ok ' + events.length + ' (checked ' + Math.round((now / 1000 - (j.checked_at || 0)) / 60) + ' นาทีก่อน)';
+    }
+  } catch (err) { feeds.news = 'err ' + (err && err.message || err); }
   // ผลจริงจาก FXStreet (ใส่ผลเร็วกว่า FF)
   try {
     const t0 = new Date(now - 86400e3).toISOString().slice(0, 19) + 'Z';

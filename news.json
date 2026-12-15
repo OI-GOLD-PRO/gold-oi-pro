@@ -7,7 +7,9 @@
       "i": "H",
       "title": "Core PPI m/m",
       "forecast": "0.2%",
-      "previous": "0.3%"
+      "previous": "0.3%",
+      "actual": "0.4%",
+      "better": true
     },
     {
       "date": "2026-12-15T08:30:00-05:00",
@@ -15,7 +17,9 @@
       "i": "H",
       "title": "PPI m/m",
       "forecast": "-0.1%",
-      "previous": "0.3%"
+      "previous": "0.3%",
+      "actual": "-0.1%",
+      "better": true
     },
     {
       "date": "2026-12-16T08:30:00-05:00",
@@ -58,7 +62,7 @@
       "previous": "3.5%"
     }
   ],
-  "checked_at": 1797321764,
+  "checked_at": 1797342349,
   "coverage": {
     "from": 1797138000,
     "to": 1797742800,

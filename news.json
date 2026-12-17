@@ -47,7 +47,9 @@
       "i": "M",
       "title": "Philly Fed Manufacturing Index",
       "forecast": "12.3",
-      "previous": "6.3"
+      "previous": "6.3",
+      "actual": "2.3",
+      "better": false
     },
     {
       "date": "2026-12-18T10:00:00-05:00",
@@ -66,7 +68,7 @@
       "previous": "3.5%"
     }
   ],
-  "checked_at": 1797497660,
+  "checked_at": 1797521716,
   "coverage": {
     "from": 1797138000,
     "to": 1797742800,

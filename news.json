@@ -85,7 +85,7 @@
       "c": "USD",
       "i": "H",
       "title": "Core Personal Consumption Expenditures - Price Index (MoM)",
-      "forecast": "",
+      "forecast": "0.2%",
       "previous": "0.3%",
       "src": "fxstreet"
     },
@@ -94,7 +94,7 @@
       "c": "USD",
       "i": "H",
       "title": "Core Personal Consumption Expenditures - Price Index (YoY)",
-      "forecast": "",
+      "forecast": "3.3%",
       "previous": "3.3%",
       "src": "fxstreet"
     },
@@ -175,7 +175,7 @@
       "c": "USD",
       "i": "M",
       "title": "Personal Consumption Expenditures - Price Index (MoM)",
-      "forecast": "",
+      "forecast": "0%",
       "previous": "0.3%",
       "src": "fxstreet"
     },
@@ -202,7 +202,7 @@
       "c": "USD",
       "i": "M",
       "title": "Personal Income (MoM)",
-      "forecast": "",
+      "forecast": "0.3%",
       "previous": "0.7%",
       "src": "fxstreet"
     },
@@ -211,7 +211,7 @@
       "c": "USD",
       "i": "M",
       "title": "Personal Spending",
-      "forecast": "",
+      "forecast": "0.3%",
       "previous": "0.3%",
       "src": "fxstreet"
     },
@@ -225,7 +225,7 @@
       "src": "fxstreet"
     }
   ],
-  "checked_at": 1797607425,
+  "checked_at": 1797623683,
   "coverage": {
     "from": 1797138000,
     "to": 1797742800,

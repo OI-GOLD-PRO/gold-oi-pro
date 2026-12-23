@@ -15,7 +15,9 @@
       "i": "H",
       "title": "Core PCE Price Index m/m",
       "forecast": "0.2%",
-      "previous": "0.3%"
+      "previous": "0.3%",
+      "actual": "0.2%",
+      "better": null
     },
     {
       "date": "2026-12-23T08:30:00-05:00",
@@ -23,7 +25,9 @@
       "i": "H",
       "title": "Final GDP q/q",
       "forecast": "4.3%",
-      "previous": "4.3%"
+      "previous": "4.3%",
+      "actual": "4.3%",
+      "better": null
     },
     {
       "date": "2026-12-23T08:30:00-05:00",
@@ -32,9 +36,36 @@
       "title": "Final GDP Price Index q/q",
       "forecast": "1.9%",
       "previous": "1.9%"
+    },
+    {
+      "date": "2026-12-29T14:00:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Housing Price Index (MoM)",
+      "forecast": "",
+      "previous": "0%",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-29T15:00:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Consumer Confidence",
+      "forecast": "",
+      "previous": "",
+      "src": "fxstreet"
+    },
+    {
+      "date": "2026-12-30T14:45:00+00:00",
+      "c": "USD",
+      "i": "M",
+      "title": "Chicago PMI",
+      "forecast": "",
+      "previous": "57.4",
+      "src": "fxstreet"
     }
   ],
-  "checked_at": 1798022600,
+  "checked_at": 1798047384,
   "coverage": {
     "from": 1797742800,
     "to": 1798347600,

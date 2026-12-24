@@ -42,7 +42,7 @@
       "c": "USD",
       "i": "M",
       "title": "Housing Price Index (MoM)",
-      "forecast": "",
+      "forecast": "-0.1%",
       "previous": "0%",
       "src": "fxstreet"
     },
@@ -60,7 +60,7 @@
       "c": "USD",
       "i": "M",
       "title": "Chicago PMI",
-      "forecast": "",
+      "forecast": "56.6",
       "previous": "57.4",
       "src": "fxstreet"
     },
@@ -69,12 +69,12 @@
       "c": "USD",
       "i": "M",
       "title": "Initial Jobless Claims",
-      "forecast": "",
+      "forecast": "185",
       "previous": "181",
       "src": "fxstreet"
     }
   ],
-  "checked_at": 1798103955,
+  "checked_at": 1798130340,
   "coverage": {
     "from": 1797742800,
     "to": 1798347600,

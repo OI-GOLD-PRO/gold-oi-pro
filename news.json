@@ -2,6 +2,14 @@
   "source": "Forex Factory + FXStreet (actual)",
   "events": [
     {
+      "date": "2026-12-28T09:30:00-05:00",
+      "c": "USD",
+      "i": "M",
+      "title": "President Trump Speaks",
+      "forecast": "",
+      "previous": ""
+    },
+    {
       "date": "2026-12-30T14:00:00-05:00",
       "c": "USD",
       "i": "H",
@@ -10,7 +18,7 @@
       "previous": ""
     }
   ],
-  "checked_at": 1798453590,
+  "checked_at": 1798491579,
   "coverage": {
     "from": 1798347600,
     "to": 1798952400,

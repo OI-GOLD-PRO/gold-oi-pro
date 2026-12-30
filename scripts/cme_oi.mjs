@@ -63,15 +63,18 @@ const FETCHER = async ({ dates, wantGroup, wantLabel, root }) => {
       } // กลุ่มบางวัน (ตัวเลขเบื้องต้น) ไม่มี expirations → ลองวันถัดไป
       if (!e) { log.push(td + ' no ' + wantGroup + '/' + wantLabel + (g ? ' g=' + JSON.stringify(g).slice(0, 700) : ' groups=' + (Array.isArray(groups) ? groups.map(x => x.label).join('|') : typeof groups))); continue; }
       const det = await j(`/CmeWS/mvc/Volume/Options/Details?productid=${e.productId}&tradedate=${td}&expirationcode=${e.expirationCode}&reporttype=P`);
-      const rows = [], totals = { C: 0, P: 0 };
+      const rows = [], totals = { C: 0, P: 0 }, vol = {};
       (det.monthData || []).forEach(md => {
         const t = /Call/i.test(md.monthID) ? 'C' : 'P';
         totals[t] = n(md.totalData && md.totalData.atClose);
-        (md.strikeData || []).forEach(s => { const v = n(s.atClose); if (v > 0) rows.push([+s.strike, t, v]); });
+        (md.strikeData || []).forEach(s => {
+          const v = n(s.atClose); if (v > 0) rows.push([+s.strike, t, v]);
+          const vv = n(s.totalVolume); if (vv > 0) { const k = +s.strike; const a = vol[k] || (vol[k] = [0, 0]); a[t === 'C' ? 0 : 1] = vv; }
+        });
       });
       if (!rows.length) { log.push(td + ' empty'); if (!newest) newest = await getSettle(e, td); continue; }
       const settle = newest || await getSettle(e, td);
-      return { tradeDate: td, productId: e.productId, expirationCode: e.expirationCode, totals, rows, settle, log };
+      return { tradeDate: td, productId: e.productId, expirationCode: e.expirationCode, totals, rows, vol, settle, log };
     }
     return { error: 'not found', log };
 };
@@ -136,9 +139,9 @@ console.log(err);
 
 if (!result || result.error) { console.log('FAILED', err || JSON.stringify(result)); status({ ok: false, root, exp, want: wantGroup + ' / ' + wantLabel, page: globalThis.__pageStatus, title: globalThis.__title, err, result }); process.exit(0); }
 const prevWeek = () => { try { return JSON.parse(fs.readFileSync(OUT, 'utf8')).week || null; } catch (e) { return null; } };
-const out = { root, exp, tradeDate: result.tradeDate, productId: result.productId, expirationCode: result.expirationCode, group: wantGroup, label: wantLabel, fetchedAt: Math.floor(Date.now() / 1000), totals: result.totals, settle: result.settle || null, week: result.week || (prevWeek()), rows: result.rows.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1])) };
+const out = { root, exp, tradeDate: result.tradeDate, productId: result.productId, expirationCode: result.expirationCode, group: wantGroup, label: wantLabel, fetchedAt: Math.floor(Date.now() / 1000), totals: result.totals, settle: result.settle || null, week: result.week || (prevWeek()), rows: result.rows.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1])), vol: result.vol || null };
 let prev = null; try { prev = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch (e) {}
-const same = prev && prev.root === out.root && prev.exp === out.exp && prev.tradeDate === out.tradeDate && JSON.stringify(prev.rows) === JSON.stringify(out.rows) && JSON.stringify(prev.settle) === JSON.stringify(out.settle) && JSON.stringify(prev.week) === JSON.stringify(out.week);
+const same = prev && prev.root === out.root && prev.exp === out.exp && prev.tradeDate === out.tradeDate && JSON.stringify(prev.rows) === JSON.stringify(out.rows) && JSON.stringify(prev.settle) === JSON.stringify(out.settle) && JSON.stringify(prev.week) === JSON.stringify(out.week) && JSON.stringify(prev.vol) === JSON.stringify(out.vol);
 console.log('WEEK', JSON.stringify(out.week));
 console.log('OK', out.root, out.exp, 'trade', out.tradeDate, 'C', out.totals.C, 'P', out.totals.P, 'strikes', out.rows.length, same ? '(unchanged)' : '(new)');
 if (!same) fs.writeFileSync(OUT, JSON.stringify(out));

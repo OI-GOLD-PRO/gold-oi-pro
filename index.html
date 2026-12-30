@@ -662,7 +662,7 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
   <div class="legend">
     <span><i style="background:var(--put)"></i>Put แนวรับ</span>
     <span><i style="background:var(--call)"></i>Call แนวต้าน</span>
-    <span><i style="background:linear-gradient(90deg,var(--volc) 50%,var(--volp) 50%);opacity:.8"></i>Vol วันนี้</span>
+    <span id="volLeg"><i style="background:linear-gradient(90deg,var(--volc) 50%,var(--volp) 50%);opacity:.8"></i>Vol วันนี้</span>
     <span><i style="background:repeating-linear-gradient(90deg,var(--mp) 0 4px,transparent 4px 6px)"></i>Max Pain</span>
     <span id="gmflg" style="display:none"><i style="background:repeating-linear-gradient(90deg,var(--gmfi) 0 6px,transparent 6px 8px,var(--gmfm) 8px 14px,transparent 14px 16px)"></i>gmf</span>
     <span class="rt"><span id="clock"></span></span>
@@ -744,7 +744,7 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
   // เวอร์ชันแอป: แก้เล็กเพิ่มเลขท้าย (2 หลัก), เพิ่มฟีเจอร์ใหญ่เพิ่มเลขกลาง
   // V4.9.178: เพิ่ม "ลูกศรแรงเหวี่ยง" (momentum-arrow.js) — ความชัน LR 20 แท่งปิด ÷ ATR14, 5 สถานะ, debounce 2 แท่ง
   // V4.9.179: momentum-arrow ลูกศรล้วน — ถอด marker (วงกลม) ออก วาดลูกศรบน overlay canvas (O.hooks) แทน
-  const APP_VER = '4.9.201'; // V4.9.201 ข่าว: ผลขึ้นทันทีที่ข่าวออก — แอปดึงผลสดจาก Worker oi-gold-news (feed FF ตรง) โพลทุก 1 นาทีในกรอบ 2 ชม.หลังข่าว + news.py อ่าน actual จาก FF โดยตรง + bust แคชทุกครั้ง (?t=Date.now()) · V4.9.200 ลบเลข strike (ราคาฟิวเจอร์) แถบซ้าย (สั่งโดยเจ้าของ) — แท่ง Vol เริ่มที่ขอบกราฟแทน · V4.9.199 ลบเลข V Call/Put ใต้เลข strike (เหลือแต่แท่ง Vol แถบซ้าย) · V4.9.198 เอาเส้นประออกจากกราฟ: ลบเส้นประเหลือง (Vol วันนี้ 5 อันดับ) + เส้นประเขียว/แดง (OI 5 อันดับต่อฝั่ง) — คงโซนกำแพง/เส้นทึบ 1–3/แท่ง OI·Vol/เลข/Max Pain/gmf เดิม, กระดิ่งยังเตือนโซน Vol Top5 เหมือนเดิม · V4.9.197 Wall Break: ปุ่ม 🔒 ล็อกคีย์ hub — ล็อกแล้วต้องพิมพ์คีย์ปัจจุบันก่อนเปลี่ยน (กันกดทับ) — V4.9.196 ลูกศรเหลือง ( Momentum Arrow): แท่งใหญ่ (ไส้ ≥0.6×ATR หรือ range ≥1.5×ATR) ไม่เป็น "ทรงตัว" อีก · V4.9.195 sw-merge.js?v=2 (bump cache-bust ให้โหลดโค้ดคำนวณเองของ 4.9.194 จริง) · V4.9.194 กรอบไซเวย์ (รวม) คำนวณ VA/Squeeze/Pool เองจากแท่งจริง ไม่ต้องเปิดอินดิ้ตัวเก่า · V4.9.193 กลุ่มอินดี้ไซเวย์: "กรอบไซเวย์ (รวม)" (sw-merge.js) รวมกรอบ Value Area + Squeeze + Pool ที่ใกล้กันเป็นกรอบเดียว + รวบลูกศรเหลืองที่ใกล้/ในกรอบ · 4.9.192 อินดิ้ ST Ribbon (ƒx): Supertrend 10/3 เส้นเดียว เขียว=ขึ้น ส้ม=ลง + กรอง ADX (ค่าเริ่ม 20, ปรับได้) จากผล RIBBON-BT v1.0 ที่ V3 Supertrend ดีสุด · V4.9.191 ลบอินดิ้ Swing High/Low ออกตามสั่งเจ้าของ — ถอด script tag + api=ai_hl + ชุดเทสต์ (ไฟล์เดิมคืนได้จาก 33a4c9c) // V4.9.190 Wall Break → hub: ปุ่ม ☁️ ตั้ง APP_KEY แล้วส่งกำแพงของวันขึ้น oi-wb-hub (EA ใช้เลขชุดเดียวกัน) — V4.9.189 Wall Break: half 1.5→3.0 (tester 6 ธ.ค.: 67 ไม้ PF 1.80 vs 68 ไม้ PF 1.57, DD/R 8.8→12.1) — V4.9.188 Swing High/Low: เก็บจุดสุดของสัปดาห์+จุดใหม่สุด, id SH1/SL1 นับจากใหม่สุด — V4.9.187 High/Low เปลี่ยนเป็น Swing High/Low โครงสร้างตลาด · 1 สัปดาห์ (ไม่มีเส้นในอินดิ้, AI ไฮไลต์เฉพาะจุด) // V4.9.186 เซิร์ฟเวอร์ ai_hl แคชผล 120 วิ + แอปไม่ fallback จ่ายเงินซ้ำเมื่อเซิร์ฟเวอร์ตอบปกติ // V4.9.185–184 อินดิ้ High/Low บนกราฟ + AI สแกนผ่านเซิร์ฟเวอร์ (ถอดออกแล้วใน V4.9.191) · V4.9.182 Wall Break v0.4: สเปรด 0.35 + ตัดไม้ R > 15$ (entry ไกลกำแพง) // V4.9.181 Wall Break v0.3 แบ็กเทส 10 → 30 วัน // V4.9.180 Momentum Arrow โชว์บนกราฟเฉพาะลูกศรทรงตัว (→ เหลือง) · V4.9.172 ของเดิม · V4.9.173–177 กรอบไซด์เวย์ (sideways.js เส้นเหลือง) · V4.9.178 กลุ่ม "อินดี้ไซเวย์" ใน ƒx: ไลบรารีกลาง (sideways-lib.js) + 5 วิธีหากรอบเหลือง (Value Area / Squeeze / Pool / Mean-Revert / OI Walls)งยังโหลดไม่ครบ
+  const APP_VER = '4.9.202'; // V4.9.202 volume สำรองจาก CME (สิ้นวันล่าสุด) เมื่อ TradingView ตัดสิทธิ์ volume ออปชัน (permission_denied) — อ่าน cme_oi.json.vol แทน cfg.volume ที่ว่าง + ป้าย legend บอกที่มา · V4.9.201 ข่าว: ผลขึ้นทันทีที่ข่าวออก — แอปดึงผลสดจาก Worker oi-gold-news (feed FF ตรง) โพลทุก 1 นาทีในกรอบ 2 ชม.หลังข่าว + news.py อ่าน actual จาก FF โดยตรง + bust แคชทุกครั้ง (?t=Date.now()) · V4.9.200 ลบเลข strike (ราคาฟิวเจอร์) แถบซ้าย (สั่งโดยเจ้าของ) — แท่ง Vol เริ่มที่ขอบกราฟแทน · V4.9.199 ลบเลข V Call/Put ใต้เลข strike (เหลือแต่แท่ง Vol แถบซ้าย) · V4.9.198 เอาเส้นประออกจากกราฟ: ลบเส้นประเหลือง (Vol วันนี้ 5 อันดับ) + เส้นประเขียว/แดง (OI 5 อันดับต่อฝั่ง) — คงโซนกำแพง/เส้นทึบ 1–3/แท่ง OI·Vol/เลข/Max Pain/gmf เดิม, กระดิ่งยังเตือนโซน Vol Top5 เหมือนเดิม · V4.9.197 Wall Break: ปุ่ม 🔒 ล็อกคีย์ hub — ล็อกแล้วต้องพิมพ์คีย์ปัจจุบันก่อนเปลี่ยน (กันกดทับ) — V4.9.196 ลูกศรเหลือง ( Momentum Arrow): แท่งใหญ่ (ไส้ ≥0.6×ATR หรือ range ≥1.5×ATR) ไม่เป็น "ทรงตัว" อีก · V4.9.195 sw-merge.js?v=2 (bump cache-bust ให้โหลดโค้ดคำนวณเองของ 4.9.194 จริง) · V4.9.194 กรอบไซเวย์ (รวม) คำนวณ VA/Squeeze/Pool เองจากแท่งจริง ไม่ต้องเปิดอินดิ้ตัวเก่า · V4.9.193 กลุ่มอินดี้ไซเวย์: "กรอบไซเวย์ (รวม)" (sw-merge.js) รวมกรอบ Value Area + Squeeze + Pool ที่ใกล้กันเป็นกรอบเดียว + รวบลูกศรเหลืองที่ใกล้/ในกรอบ · 4.9.192 อินดิ้ ST Ribbon (ƒx): Supertrend 10/3 เส้นเดียว เขียว=ขึ้น ส้ม=ลง + กรอง ADX (ค่าเริ่ม 20, ปรับได้) จากผล RIBBON-BT v1.0 ที่ V3 Supertrend ดีสุด · V4.9.191 ลบอินดิ้ Swing High/Low ออกตามสั่งเจ้าของ — ถอด script tag + api=ai_hl + ชุดเทสต์ (ไฟล์เดิมคืนได้จาก 33a4c9c) // V4.9.190 Wall Break → hub: ปุ่ม ☁️ ตั้ง APP_KEY แล้วส่งกำแพงของวันขึ้น oi-wb-hub (EA ใช้เลขชุดเดียวกัน) — V4.9.189 Wall Break: half 1.5→3.0 (tester 6 ธ.ค.: 67 ไม้ PF 1.80 vs 68 ไม้ PF 1.57, DD/R 8.8→12.1) — V4.9.188 Swing High/Low: เก็บจุดสุดของสัปดาห์+จุดใหม่สุด, id SH1/SL1 นับจากใหม่สุด — V4.9.187 High/Low เปลี่ยนเป็น Swing High/Low โครงสร้างตลาด · 1 สัปดาห์ (ไม่มีเส้นในอินดิ้, AI ไฮไลต์เฉพาะจุด) // V4.9.186 เซิร์ฟเวอร์ ai_hl แคชผล 120 วิ + แอปไม่ fallback จ่ายเงินซ้ำเมื่อเซิร์ฟเวอร์ตอบปกติ // V4.9.185–184 อินดิ้ High/Low บนกราฟ + AI สแกนผ่านเซิร์ฟเวอร์ (ถอดออกแล้วใน V4.9.191) · V4.9.182 Wall Break v0.4: สเปรด 0.35 + ตัดไม้ R > 15$ (entry ไกลกำแพง) // V4.9.181 Wall Break v0.3 แบ็กเทส 10 → 30 วัน // V4.9.180 Momentum Arrow โชว์บนกราฟเฉพาะลูกศรทรงตัว (→ เหลือง) · V4.9.172 ของเดิม · V4.9.173–177 กรอบไซด์เวย์ (sideways.js เส้นเหลือง) · V4.9.178 กลุ่ม "อินดี้ไซเวย์" ใน ƒx: ไลบรารีกลาง (sideways-lib.js) + 5 วิธีหากรอบเหลือง (Value Area / Squeeze / Pool / Mean-Revert / OI Walls)งยังโหลดไม่ครบ
   { const sv = document.getElementById('spVer'); if (sv) sv.textContent = 'V' + APP_VER; }
   // ตรวจเวอร์ชันเมื่อเปิดแอป กลับจากพื้นหลัง หรือกลับมาออนไลน์
   (() => {
@@ -874,9 +874,22 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
   // ---------- ข้อมูล OI ----------
   let oi = null; // {rows:[{strike,p,c,price}], offset, maxOI}
 
-  let lastCfg = null;
+  let lastCfg = null, lastData = null, cmeVol = null;
+  // V4.9.202: volume สำรองจาก CME (สิ้นวันล่าสุด) — ใช้เมื่อ TradingView ไม่ส่ง volume ออปชันมา
+  async function loadCmeVol() {
+    try {
+      const r = await fetch('cme_oi.json?t=' + Math.floor(Date.now() / 600000), { cache: 'no-store' });
+      if (!r.ok) return;
+      const j = await r.json();
+      if (!j || !j.vol || !Object.keys(j.vol).length) return;
+      const ch = !cmeVol || cmeVol.tradeDate !== j.tradeDate || JSON.stringify(cmeVol.vol) !== JSON.stringify(j.vol);
+      cmeVol = { vol: j.vol, tradeDate: j.tradeDate };
+      if (ch && lastData) { oi = calcOI(lastData); dirty = true; }
+    } catch (e) {}
+  }
   function buildOI(d) {
     lastCfg = d.cfg || {};
+    lastData = d;
     oi = calcOI(d);
     afterOI(d);
     publishOIStrikes();
@@ -910,6 +923,9 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
     // volume ระหว่างวัน: แท็บ webapp key "volume" = {"strike":[call,put]}
     let vol = {};
     try { vol = d.cfg && d.cfg.volume ? JSON.parse(d.cfg.volume) : {}; } catch (e) { vol = {}; }
+    // V4.9.202: TradingView ตัดสิทธิ์ volume ออปชัน (permission_denied) → ใช้ volume สิ้นวันล่าสุดจาก CME (cme_oi.json) แทน
+    let volSrc = 'tv';
+    if (!Object.keys(vol).length && cmeVol && cmeVol.vol && Object.keys(cmeVol.vol).length) { vol = cmeVol.vol; volSrc = 'cme'; }
     rows.forEach(r => { const v = vol[String(r.strike)]; r.vc = v ? Number(v[0]) : null; r.vp = v ? Number(v[1]) : null; });
     const maxVol = Math.max(1, ...rows.map(r => Math.max(r.vc || 0, r.vp || 0)));
     const hasVol = rows.some(r => r.vc !== null || r.vp !== null);
@@ -937,12 +953,14 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
       if (g && isFinite(+g.M) && g.M !== null) gmf.push({ p: +g.M, lab: 'gmf M', col: '--gmfm' });
     } catch (e) { gmf = []; }
     { const lg = document.getElementById('gmflg'); if (lg) lg.style.display = gmf.length ? '' : 'none'; }
-    return { top5P, top5C, rows, offset: ok ? off : null, maxOI, maxVol, hasVol, topP, topC, topV, maxPain, rankP, rankC, gmf };
+    return { top5P, top5C, rows, offset: ok ? off : null, maxOI, maxVol, hasVol, topP, topC, topV, maxPain, rankP, rankC, gmf, volSrc, volDate: volSrc === 'cme' ? cmeVol.tradeDate : null };
   }
   function afterOI(d) {
     const ok = oi.offset !== null, off = oi.offset;
     const cfg = d.cfg || {};
     dirty = true;
+    // V4.9.202: ป้าย legend — บอกที่มาของ volume (วันนี้จาก TV / สิ้นวันล่าสุดจาก CME)
+    { const lg = document.getElementById('volLeg'); if (lg) lg.innerHTML = '<i style="background:linear-gradient(90deg,var(--volc) 50%,var(--volp) 50%);opacity:.8"></i>' + (oi.volSrc === 'cme' ? ('Vol ล่าสุด (CME ' + String(oi.volDate || '').slice(6, 8) + '/' + String(oi.volDate || '').slice(4, 6) + ')') : 'Vol วันนี้'); }
     const chips = [];
     chips.push(`<span class="chip">สัญญา <b>${esc(cfg.contract || '–')}</b></span>`);
     chips.push(ok ? `<span class="chip" id="offchip"></span>` : `<span class="chip warn">ยังไม่มี offset ในแท็บ webapp</span>`);
@@ -1485,7 +1503,7 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
     oi.rows.forEach(r => { const d = Math.abs(r.price - price); if (!best || d < best.d) best = { r, d }; });
     if (!best || best.d > 3) { tip.hidden = true; return; }
     const r = best.r;
-    tip.innerHTML = `strike <b>${r.strike}</b> → ${SC.note} ${r.price.toFixed(SC.dec)}<br><span class="c">Call ${r.c}</span> · <span class="p">Put ${r.p}</span>${(r.vc !== null || r.vp !== null) ? `<br>Vol วันนี้ C${r.vc || 0} / P${r.vp || 0}` : ''}`;
+    tip.innerHTML = `strike <b>${r.strike}</b> → ${SC.note} ${r.price.toFixed(SC.dec)}<br><span class="c">Call ${r.c}</span> · <span class="p">Put ${r.p}</span>${(r.vc !== null || r.vp !== null) ? `<br>${oi.volSrc === 'cme' ? 'Vol ล่าสุด (CME)' : 'Vol วันนี้'} C${r.vc || 0} / P${r.vp || 0}` : ''}`;
     tip.hidden = false;
   });
 
@@ -2099,6 +2117,7 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
   setInterval(updateBasis, 30000);
   // ทุก 1 ชั่วโมง: อ่านชีตใหม่ (OI/carry ล่าสุด) แล้วคำนวณ offset ใหม่
   setInterval(() => { if (document.visibilityState === 'visible') loadSheet().then(() => refreshAdj(false)); }, REFRESH_MS);
+  setInterval(() => { if (document.visibilityState === 'visible') loadCmeVol(); }, 600000);
 
   // ตลาดทอง CME ปิด: ศุกร์ 17:00 ET ถึงอาทิตย์ 18:00 ET และพักทุกวัน 17:00–18:00 ET
   // perp เทรดตลอด 24 ชม. จึงตัดแท่งช่วงนี้ทิ้ง ให้กราฟตรงกับกราฟฟิวเจอร์
@@ -2861,7 +2880,7 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
     try { localStorage.setItem('oi_code', code); } catch (e) {}
     $('login').hidden = true;
     if (!started) { window.OISplash && OISplash.start(); started = true; loadTF(tf); if (!EMBED) { loadNews(); scheduleNews(); } }
-    loadSheet();
+    loadSheet(); loadCmeVol();
     // กรอบต้อนรับแสดงวันละครั้ง (ตามวันที่ไทย) เปิดแอปรอบถัดไปในวันเดียวกันจะไม่ขึ้นอีก
     let welcomeToday = null;
     try { welcomeToday = localStorage.getItem('oi_welcome_day'); } catch (e) {}

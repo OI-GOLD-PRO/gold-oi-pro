@@ -1,3 +1,9 @@
+### V4.9.202 — 2026-12-30 — Aetox
+- **volume สำรองจาก CME เมื่อ TradingView ตัดสิทธิ์** — TradingView ตัดสิทธิ์ quote ออปชัน (`permission_denied`, alternative `comex_dly`) ตั้งแต่ 29 ธ.ค. 06:30 น. → Worker `/opt` ได้ vol = 0 ทุกแถว → ชีตเขียน `volume = "{}"` → แท่ง Vol หายทั้งแถบ (OI ก็ค้างที่ 29 ธ.ค. 06:30 น.)
+- `scripts/cme_oi.mjs`: เก็บ `totalVolume` ราย strike ลง `cme_oi.json` (`vol: {strike: [call, put]}`) จาก CME Volume/Options/Details (ข้อมูลสิ้นวันล่าสุด — ตอนนี้ 28 ธ.ค.)
+- `index.html`: `loadCmeVol()` อ่าน `cme_oi.json` ทุก 10 นาที + ใช้ `vol` แทนเมื่อ `cfg.volume` ว่าง (`volSrc='cme'`) · ป้าย legend เปลี่ยนเป็น "Vol ล่าสุด (CME dd/mm)" · tooltip เปลี่ยนเป็น "Vol ล่าสุด (CME)"
+- เวอร์ชัน 4.9.201 → 4.9.202
+
 ### V4.9.201 — 2026-12-15 — Aetox
 - **ตารางข่าว: ผลจริง (actual) ขึ้นเร็วขึ้น** — `scripts/news.py`: อ่าน `actual` จาก feed ของ Forex Factory โดยตรง (FF ใส่ผลใน feed เองหลังข่าวออกไม่นาน) แทนที่จารอจับคู่ FXStreet เท่านั้น + กัน FXStreet ทับค่าที่ FF ให้แล้ว
 - `index.html`: cache-buster เปลี่ยนทุกครั้งที่โพล (`?t=Date.now()`, เดิมหมุนเป็นก้อน 5 นาทีทำให้โพลทุก 2 นาทียังได้ของเก่าจากแคช CDN ของ raw.githubusercontent) — กรอบ 2 ชม.หลังข่าวโพลทุก 2 นาที จะเห็นผลใหม่จริง

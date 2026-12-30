@@ -884,7 +884,7 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
       if (!j || !j.vol || !Object.keys(j.vol).length) return;
       const ch = !cmeVol || cmeVol.tradeDate !== j.tradeDate || JSON.stringify(cmeVol.vol) !== JSON.stringify(j.vol);
       cmeVol = { vol: j.vol, tradeDate: j.tradeDate };
-      if (ch && lastData) { oi = calcOI(lastData); dirty = true; }
+      if (ch && lastData) { oi = calcOI(lastData); paintVolLeg(); dirty = true; }
     } catch (e) {}
   }
   function buildOI(d) {
@@ -899,6 +899,7 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
     if (!lastCfg) return;
     lastCfg = Object.assign({}, lastCfg, { contract });
     oi = calcOI({ levels, cfg: lastCfg });
+    paintVolLeg();
     publishOIStrikes();
     const ch = document.querySelector('#chips .chip');
     if (ch && /สัญญา/.test(ch.textContent)) ch.innerHTML = `สัญญา <b>${esc(contract)}</b>${note ? ` <small>${esc(note)}</small>` : ''}`;
@@ -955,12 +956,16 @@ header{min-height:54px;padding:6px 12px 5px;gap:8px!important;background:linear-
     { const lg = document.getElementById('gmflg'); if (lg) lg.style.display = gmf.length ? '' : 'none'; }
     return { top5P, top5C, rows, offset: ok ? off : null, maxOI, maxVol, hasVol, topP, topC, topV, maxPain, rankP, rankC, gmf, volSrc, volDate: volSrc === 'cme' ? cmeVol.tradeDate : null };
   }
+  // V4.9.202: ป้าย legend — บอกที่มาของ volume (วันนี้จาก TV / สิ้นวันล่าสุดจาก CME)
+  function paintVolLeg() {
+    const lg = document.getElementById('volLeg');
+    if (lg) lg.innerHTML = '<i style="background:linear-gradient(90deg,var(--volc) 50%,var(--volp) 50%);opacity:.8"></i>' + (oi && oi.volSrc === 'cme' ? ('Vol ล่าสุด (CME ' + String(oi.volDate || '').slice(6, 8) + '/' + String(oi.volDate || '').slice(4, 6) + ')') : 'Vol วันนี้');
+  }
   function afterOI(d) {
     const ok = oi.offset !== null, off = oi.offset;
     const cfg = d.cfg || {};
     dirty = true;
-    // V4.9.202: ป้าย legend — บอกที่มาของ volume (วันนี้จาก TV / สิ้นวันล่าสุดจาก CME)
-    { const lg = document.getElementById('volLeg'); if (lg) lg.innerHTML = '<i style="background:linear-gradient(90deg,var(--volc) 50%,var(--volp) 50%);opacity:.8"></i>' + (oi.volSrc === 'cme' ? ('Vol ล่าสุด (CME ' + String(oi.volDate || '').slice(6, 8) + '/' + String(oi.volDate || '').slice(4, 6) + ')') : 'Vol วันนี้'); }
+    paintVolLeg();
     const chips = [];
     chips.push(`<span class="chip">สัญญา <b>${esc(cfg.contract || '–')}</b></span>`);
     chips.push(ok ? `<span class="chip" id="offchip"></span>` : `<span class="chip warn">ยังไม่มี offset ในแท็บ webapp</span>`);

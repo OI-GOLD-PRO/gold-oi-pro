@@ -166,7 +166,7 @@
       "c": "USD",
       "i": "H",
       "title": "Average Hourly Earnings (MoM)",
-      "forecast": "",
+      "forecast": "0.3%",
       "previous": "0.2%",
       "src": "fxstreet"
     },
@@ -193,7 +193,7 @@
       "c": "USD",
       "i": "H",
       "title": "Nonfarm Payrolls",
-      "forecast": "",
+      "forecast": "70",
       "previous": "-6",
       "src": "fxstreet"
     },
@@ -211,7 +211,7 @@
       "c": "USD",
       "i": "M",
       "title": "Unemployment Rate",
-      "forecast": "",
+      "forecast": "4.1%",
       "previous": "4%",
       "src": "fxstreet"
     },
@@ -238,7 +238,7 @@
       "c": "USD",
       "i": "H",
       "title": "Michigan Consumer Sentiment Index",
-      "forecast": "",
+      "forecast": "55",
       "previous": "56.4",
       "src": "fxstreet"
     },
@@ -261,7 +261,7 @@
       "src": "fxstreet"
     }
   ],
-  "checked_at": 1798799975,
+  "checked_at": 1798828360,
   "coverage": {
     "from": 1798347600,
     "to": 1798952400,

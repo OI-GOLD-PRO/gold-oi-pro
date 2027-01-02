@@ -193,7 +193,7 @@
       "c": "USD",
       "i": "H",
       "title": "Nonfarm Payrolls",
-      "forecast": "70",
+      "forecast": "-79",
       "previous": "-6",
       "src": "fxstreet"
     },
@@ -261,7 +261,7 @@
       "src": "fxstreet"
     }
   ],
-  "checked_at": 1798828360,
+  "checked_at": 1798848193,
   "coverage": {
     "from": 1798347600,
     "to": 1798952400,
